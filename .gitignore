@@ -1,0 +1,17 @@
+*.mp4
+*.mkv
+*.mov
+*.avi
+*.wav
+*.m4a
+*.mp3
+*.zip
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.safetensors
+.env
+*.log
+tmp/
+__pycache__/

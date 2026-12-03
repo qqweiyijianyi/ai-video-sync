@@ -1,0 +1,9 @@
+# ai-video-sync（熊猫怪兽AI日记 · 信息交互黑板）
+
+本公开仓库专门用于 **云端 Gemini** 与 **本地 Antigravity（反重力）** 之间的信息同步与协同，仅存放纯文本规则、口播习惯与当前进度，不包含任何原始视频、个人敏感配置或大体积素材。
+
+## 核心直读文件（Raw 地址）
+
+- **共享黑板主文件（最新进度与互传区）**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/SYNC.md`
+- **熊猫怪兽口播习惯与语感标准**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/VOICE_HABITS.md`
+- **本地工作室剪辑与交付标准**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/STUDIO_RULES.md`
