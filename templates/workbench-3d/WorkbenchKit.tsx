@@ -1146,19 +1146,28 @@ export const ChapterCard: React.FC<ChapterCardProps> = ({
   );
 };
 
-interface FullCameraPresenterProps {
-  presenterSrc: string;
-  startFromFrame: number;
+interface FullStagePosterItem {
+  text: string;
+  sub?: string;
+  done?: boolean;
+}
+
+interface FullStagePosterProps {
+  channelName?: string;
+  topicName?: string;
+  rightLabel: string;
   kicker: string;
   accentColor?: string;
   headline: string;
   subline?: string;
-  items: { text: string; done?: boolean }[];
+  items: FullStagePosterItem[];
 }
 
-export const FullCameraPresenter: React.FC<FullCameraPresenterProps> = ({
-  presenterSrc,
-  startFromFrame,
+// 纯视觉 3D 大排版海报页（开场 / 中段过渡 / 总结专用：人物完全不出镜）
+export const FullStagePoster: React.FC<FullStagePosterProps> = ({
+  channelName = "熊猫怪兽AI日记",
+  topicName = "H3 高质量导演台实操",
+  rightLabel,
   kicker,
   accentColor = WB_COLORS.blue,
   headline,
@@ -1168,10 +1177,10 @@ export const FullCameraPresenter: React.FC<FullCameraPresenterProps> = ({
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const leftSpr = spring({
+  const headerSpr = spring({
     frame,
     fps,
-    config: { damping: 17, stiffness: 145, mass: 0.75 },
+    config: { damping: 17, stiffness: 150, mass: 0.72 },
   });
 
   return (
@@ -1180,195 +1189,298 @@ export const FullCameraPresenter: React.FC<FullCameraPresenterProps> = ({
         position: "relative",
         width: "100%",
         height: "100%",
-        backgroundColor: "#0B1120",
+        background:
+          "linear-gradient(155deg, #E8EEF6 0%, #F4F7FB 48%, #E4ECF5 100%)",
         fontFamily: WB_FONT,
         overflow: "hidden",
       }}
     >
-      {/* 景深暗调背景 */}
-      <OffthreadVideo
-        src={staticFile(presenterSrc)}
-        startFrom={startFromFrame}
-        muted
+      {/* 极细 36px 冷灰点阵纹理 */}
+      <div
         style={{
           position: "absolute",
-          inset: -60,
-          width: "calc(100% + 120px)",
-          height: "calc(100% + 120px)",
-          objectFit: "cover",
-          filter: "blur(38px) brightness(0.32) saturate(0.85)",
-          transform: "scale(1.06)",
+          inset: 0,
+          backgroundImage:
+            "radial-gradient(rgba(15, 23, 42, 0.065) 1px, transparent 1px)",
+          backgroundSize: "36px 36px",
+          pointerEvents: "none",
         }}
       />
 
+      {/* 克制环境光斑 */}
       <div
         style={{
           position: "absolute",
           inset: 0,
           background:
-            "linear-gradient(90deg, rgba(11, 17, 32, 0.88) 0%, rgba(11, 17, 32, 0.62) 48%, rgba(11, 17, 32, 0.25) 100%)",
+            "radial-gradient(circle at 80% 18%, rgba(37, 99, 235, 0.085), transparent 52%), radial-gradient(circle at 20% 84%, rgba(37, 99, 235, 0.055), transparent 46%)",
+          pointerEvents: "none",
         }}
       />
 
-      {/* 右侧清晰竖屏真人卡片 */}
+      {/* 顶部细导航栏 */}
       <div
         style={{
           position: "absolute",
-          right: 136,
-          top: 34,
-          bottom: 34,
-          width: 570,
-          borderRadius: 26,
-          overflow: "hidden",
-          border: "2px solid rgba(255, 255, 255, 0.18)",
-          boxShadow: "0 28px 70px rgba(0, 0, 0, 0.58)",
-        }}
-      >
-        <OffthreadVideo
-          src={staticFile(presenterSrc)}
-          startFrom={startFromFrame}
-          muted
-          style={{
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            objectPosition: "50% 24%",
-          }}
-        />
-      </div>
-
-      {/* 左侧要点信息区 */}
-      <div
-        style={{
-          position: "absolute",
-          left: 112,
-          top: "50%",
-          width: 840,
-          transform: `translateY(-54%) translateX(${interpolate(leftSpr, [0, 1], [-24, 0])}px)`,
-          opacity: leftSpr,
+          top: 0,
+          left: 56,
+          right: 56,
+          height: 68,
           display: "flex",
-          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "space-between",
+          borderBottom: "1.5px solid rgba(15, 23, 42, 0.09)",
+          zIndex: 10,
         }}
       >
         <div
           style={{
-            borderLeft: `5px solid ${accentColor}`,
-            paddingLeft: 22,
-            marginBottom: 34,
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            fontSize: 21,
+            fontWeight: 600,
+            color: WB_COLORS.subInk,
           }}
         >
-          <div
-            style={{
-              fontSize: 20,
-              fontWeight: 800,
-              color: accentColor,
-              letterSpacing: "0.08em",
-              marginBottom: 8,
-            }}
-          >
-            {kicker}
-          </div>
-          <div
-            style={{
-              fontSize: 58,
-              fontWeight: 900,
-              color: "#FFFFFF",
-              lineHeight: 1.15,
-            }}
-          >
-            {headline}
-          </div>
-          {subline && (
-            <div
-              style={{
-                fontSize: 25,
-                fontWeight: 600,
-                color: "#CBD5E1",
-                marginTop: 10,
-              }}
-            >
-              {subline}
-            </div>
-          )}
+          <span style={{ color: WB_COLORS.ink, fontWeight: 800 }}>
+            {channelName}
+          </span>
+          <span style={{ color: "#94A3B8" }}>/</span>
+          <span>{topicName}</span>
         </div>
 
         <div
           style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 18,
+            fontSize: 21,
+            fontWeight: 700,
+            color: WB_COLORS.subInk,
+            letterSpacing: "0.02em",
           }}
         >
-          {items.map((item, idx) => {
-            const itemSpr = spring({
-              frame: Math.max(0, frame - 6 - idx * 5),
-              fps,
-              config: { damping: 16, stiffness: 160, mass: 0.7 },
-            });
-            return (
+          {rightLabel}
+        </div>
+      </div>
+
+      {/* 居中宽幅 3D 立体大排版卡片 */}
+      <div
+        style={{
+          position: "absolute",
+          left: 56,
+          right: 56,
+          top: 94,
+          bottom: 106,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          perspective: 1400,
+        }}
+      >
+        <Elevated3DCard
+          width={1560}
+          height={740}
+          borderRadius={28}
+          tiltRestX={0.8}
+          tiltRestY={-0.9}
+        >
+          <div
+            style={{
+              width: "100%",
+              height: "100%",
+              display: "flex",
+              backgroundColor: "#FFFFFF",
+            }}
+          >
+            {/* 左栏：5px 彩线 + 眉标 + 大标题 + 副标题 */}
+            <div
+              style={{
+                width: 660,
+                backgroundColor: "#F4F7FB",
+                borderRight: "1.5px solid rgba(15, 23, 42, 0.09)",
+                padding: "68px 56px",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "center",
+                opacity: headerSpr,
+                transform: `translateX(${interpolate(headerSpr, [0, 1], [-22, 0])}px)`,
+              }}
+            >
               <div
-                key={item.text}
                 style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 16,
-                  opacity: itemSpr,
-                  transform: `translateY(${interpolate(itemSpr, [0, 1], [12, 0])}px)`,
+                  borderLeft: `6px solid ${accentColor}`,
+                  paddingLeft: 24,
                 }}
               >
                 <div
                   style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: "50%",
-                    backgroundColor: item.done
-                      ? WB_COLORS.green
-                      : "rgba(37, 99, 235, 0.25)",
-                    border: item.done
-                      ? "none"
-                      : "2px solid rgba(96, 165, 250, 0.8)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
+                    fontSize: 22,
+                    fontWeight: 800,
+                    color: accentColor,
+                    letterSpacing: "0.07em",
+                    marginBottom: 14,
                   }}
                 >
-                  {item.done ? (
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                      <path
-                        d="M3.2 8.2L6.5 11.4L12.8 4.8"
-                        stroke="#FFFFFF"
-                        strokeWidth="2.4"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  ) : (
-                    <span
-                      style={{
-                        color: "#FFFFFF",
-                        fontSize: 16,
-                        fontWeight: 800,
-                      }}
-                    >
-                      {idx + 1}
-                    </span>
-                  )}
+                  {kicker}
                 </div>
+                <div
+                  style={{
+                    fontSize: 64,
+                    fontWeight: 900,
+                    color: WB_COLORS.ink,
+                    lineHeight: 1.15,
+                    letterSpacing: "-0.01em",
+                  }}
+                >
+                  {headline}
+                </div>
+                {subline && (
+                  <div
+                    style={{
+                      fontSize: 26,
+                      fontWeight: 600,
+                      color: WB_COLORS.subInk,
+                      lineHeight: 1.5,
+                      marginTop: 22,
+                    }}
+                  >
+                    {subline}
+                  </div>
+                )}
+              </div>
+
+              <div
+                style={{
+                  marginTop: 48,
+                  display: "inline-flex",
+                  alignSelf: "flex-start",
+                  alignItems: "center",
+                  gap: 10,
+                  backgroundColor: "#FFFFFF",
+                  border: BORDER_3D,
+                  boxShadow: SHADOW_3D_SUB,
+                  padding: "10px 22px",
+                  borderRadius: 999,
+                  fontSize: 20,
+                  fontWeight: 800,
+                  color: WB_COLORS.ink,
+                }}
+              >
                 <span
                   style={{
-                    fontSize: 30,
-                    fontWeight: 700,
-                    color: "#F8FAFC",
-                    letterSpacing: "0.01em",
+                    width: 10,
+                    height: 10,
+                    borderRadius: "50%",
+                    backgroundColor: accentColor,
                   }}
-                >
-                  {item.text}
-                </span>
+                />
+                <span>{rightLabel}</span>
               </div>
-            );
-          })}
-        </div>
+            </div>
+
+            {/* 右栏：实心灰托盘 + 独立 3D 立体要点小卡 */}
+            <div
+              style={{
+                flex: 1,
+                padding: "48px 52px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <div
+                style={{
+                  width: "100%",
+                  backgroundColor: "#EEF2F7",
+                  borderRadius: 24,
+                  border: "1px solid rgba(15, 23, 42, 0.08)",
+                  boxShadow: "inset 0 3px 8px rgba(15, 23, 42, 0.06)",
+                  padding: 22,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 18,
+                }}
+              >
+                {items.map((item, idx) => {
+                  const itemSpr = spring({
+                    frame: Math.max(0, frame - 4 - idx * 4),
+                    fps,
+                    config: { damping: 15, stiffness: 170, mass: 0.68 },
+                  });
+                  return (
+                    <div
+                      key={item.text}
+                      style={{
+                        backgroundColor: item.done ? "#F0FDF4" : "#FFFFFF",
+                        borderRadius: 18,
+                        border: item.done
+                          ? `2px solid ${WB_COLORS.green}`
+                          : BORDER_3D,
+                        boxShadow: SHADOW_3D_SUB,
+                        padding: "22px 26px",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 20,
+                        opacity: itemSpr,
+                        transform: `translateY(${interpolate(itemSpr, [0, 1], [14, 0])}px)`,
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: 44,
+                          height: 44,
+                          borderRadius: 14,
+                          backgroundColor: item.done
+                            ? WB_COLORS.green
+                            : WB_COLORS.blueSoft,
+                          border: item.done
+                            ? "none"
+                            : `1.5px solid ${WB_COLORS.blueBorder}`,
+                          color: item.done ? "#FFFFFF" : WB_COLORS.blue,
+                          fontSize: 21,
+                          fontWeight: 900,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexShrink: 0,
+                          boxShadow: item.done
+                            ? "0 6px 14px rgba(22, 163, 74, 0.28)"
+                            : "none",
+                        }}
+                      >
+                        {item.done ? "✓" : `0${idx + 1}`}
+                      </div>
+
+                      <div style={{ flex: 1 }}>
+                        <div
+                          style={{
+                            fontSize: 28,
+                            fontWeight: 900,
+                            color: item.done ? WB_COLORS.greenDark : WB_COLORS.ink,
+                            lineHeight: 1.25,
+                          }}
+                        >
+                          {item.text}
+                        </div>
+                        {item.sub && (
+                          <div
+                            style={{
+                              fontSize: 20,
+                              fontWeight: 600,
+                              color: WB_COLORS.subInk,
+                              marginTop: 4,
+                            }}
+                          >
+                            {item.sub}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </Elevated3DCard>
       </div>
     </div>
   );

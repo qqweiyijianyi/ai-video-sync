@@ -15,7 +15,7 @@ import {
   CapsuleSubtitle,
   ChapterCard,
   Elevated3DCard,
-  FullCameraPresenter,
+  FullStagePoster,
   MacWindowFrame,
   SHADOW_3D_SUB,
   SpotlightWindow,
@@ -1537,23 +1537,21 @@ export const Ep02WorkbenchPreview: React.FC = () => {
       </Sequence>
 
       {isFullCamIntro ? (
-        <FullCameraPresenter
-          presenterSrc="ep02_workbench_preview/presenter_55s.mp4"
-          startFromFrame={0}
+        <FullStagePoster
+          rightLabel="00 开场总览"
           kicker="COMFYUI · H3 高质量导演台"
           accentColor={WB_COLORS.blue}
           headline="换新底模 · 6 步实操"
           subline="解决老版画面雾气和噪点，按这 6 步直接开跑"
           items={[
-            { text: "更换融合底模，直接告别雾气噪点" },
-            { text: "15 步参数沿用，5070Ti 实测 10 秒/段" },
-            { text: "云端入口一键启动，新手也能顺手跑" },
+            { text: "更换融合底模，直接告别雾气噪点", sub: "无需 P 卡 LoRA，画面通透度与质感明显提升" },
+            { text: "15 步参数沿用，5070Ti 实测 10 秒/段", sub: "默认参数不用改，低配选 1.0 也能稳跑" },
+            { text: "云端入口一键启动，新手也能顺手跑", sub: "星球领取后租卡进入 H3 高质量导演台" },
           ]}
         />
       ) : isFullCamBridge ? (
-        <FullCameraPresenter
-          presenterSrc="ep02_workbench_preview/presenter_55s.mp4"
-          startFromFrame={F(25.4)}
+        <FullStagePoster
+          rightLabel="总览过渡"
           kicker="NEXT · 马上开始"
           accentColor={WB_COLORS.green}
           headline="手把手 6 步上手"
