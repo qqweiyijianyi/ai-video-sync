@@ -7,3 +7,4 @@
 - **共享黑板主文件（最新进度与互传区）**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/SYNC.md`
 - **熊猫怪兽口播习惯与语感标准**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/VOICE_HABITS.md`
 - **本地工作室剪辑与交付标准**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/STUDIO_RULES.md`
+- **08 极简 3D 工作台交互风 Remotion 模板与情绪配乐脚本**：[`templates/workbench-3d/`](./templates/workbench-3d/)
