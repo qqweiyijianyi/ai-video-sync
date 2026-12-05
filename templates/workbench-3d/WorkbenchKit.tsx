@@ -1,7 +1,7 @@
 import React from "react";
 import {
   interpolate,
-  OffthreadVideo,
+  Video,
   spring,
   staticFile,
   useCurrentFrame,
@@ -61,6 +61,12 @@ export const WorkbenchShell: React.FC<WorkbenchShellProps> = ({
   hideStepper = false,
   children,
 }) => {
+  const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
+  const progressPct = Math.min(100, Math.max(0, (frame / Math.max(1, durationInFrames - 1)) * 100));
+  const pulseScale = 1 + 0.18 * (0.5 + 0.5 * Math.sin(frame * 0.16));
+  const pulseOpacity = 0.42 * (0.65 - 0.35 * Math.sin(frame * 0.16));
+
   return (
     <div
       style={{
@@ -138,6 +144,20 @@ export const WorkbenchShell: React.FC<WorkbenchShellProps> = ({
         >
           {chapterLabel}
         </div>
+
+        {/* 顶部底边实时 2px 科技蓝播放进度细线 */}
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            bottom: -1.5,
+            height: 2.5,
+            width: `${progressPct}%`,
+            backgroundColor: WB_COLORS.blue,
+            borderRadius: 2,
+            boxShadow: "0 0 10px rgba(37, 99, 235, 0.35)",
+          }}
+        />
       </div>
 
       {/* 左侧 6 步竖向进度条 */}
@@ -167,51 +187,75 @@ export const WorkbenchShell: React.FC<WorkbenchShellProps> = ({
                 >
                   <div
                     style={{
+                      position: "relative",
                       width: 34,
                       height: 34,
-                      borderRadius: "50%",
+                      flexShrink: 0,
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      flexShrink: 0,
-                      backgroundColor: isCurrent
-                        ? WB_COLORS.blue
-                        : isDone
-                        ? WB_COLORS.blueSoft
-                        : "#DCE3ED",
-                      border: isDone
-                        ? `1.5px solid ${WB_COLORS.blueBorder}`
-                        : "1.5px solid transparent",
-                      color: isCurrent
-                        ? "#FFFFFF"
-                        : isDone
-                        ? WB_COLORS.blue
-                        : "#64748B",
-                      fontSize: 17,
-                      fontWeight: 800,
-                      boxShadow: isCurrent
-                        ? "0 6px 18px rgba(37, 99, 235, 0.38)"
-                        : "0 2px 6px rgba(15, 23, 42, 0.06)",
                     }}
                   >
-                    {isDone ? (
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 16 16"
-                        fill="none"
-                      >
-                        <path
-                          d="M3.2 8.2L6.5 11.4L12.8 4.8"
-                          stroke={WB_COLORS.blue}
-                          strokeWidth="2.4"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    ) : (
-                      idx + 1
+                    {isCurrent && (
+                      <div
+                        style={{
+                          position: "absolute",
+                          inset: -4,
+                          borderRadius: "50%",
+                          border: `2px solid ${WB_COLORS.blue}`,
+                          transform: `scale(${pulseScale})`,
+                          opacity: pulseOpacity,
+                          pointerEvents: "none",
+                        }}
+                      />
                     )}
+                    <div
+                      style={{
+                        width: 34,
+                        height: 34,
+                        borderRadius: "50%",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        backgroundColor: isCurrent
+                          ? WB_COLORS.blue
+                          : isDone
+                          ? WB_COLORS.blueSoft
+                          : "#DCE3ED",
+                        border: isDone
+                          ? `1.5px solid ${WB_COLORS.blueBorder}`
+                          : "1.5px solid transparent",
+                        color: isCurrent
+                          ? "#FFFFFF"
+                          : isDone
+                          ? WB_COLORS.blue
+                          : "#64748B",
+                        fontSize: 17,
+                        fontWeight: 800,
+                        boxShadow: isCurrent
+                          ? "0 6px 18px rgba(37, 99, 235, 0.38)"
+                          : "0 2px 6px rgba(15, 23, 42, 0.06)",
+                      }}
+                    >
+                      {isDone ? (
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                        >
+                          <path
+                            d="M3.2 8.2L6.5 11.4L12.8 4.8"
+                            stroke={WB_COLORS.blue}
+                            strokeWidth="2.4"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      ) : (
+                        idx + 1
+                      )}
+                    </div>
                   </div>
 
                   <span
@@ -269,7 +313,7 @@ export const WorkbenchShell: React.FC<WorkbenchShellProps> = ({
           zIndex: 15,
         }}
       >
-        <OffthreadVideo
+        <Video
           src={staticFile(presenterSrc)}
           muted
           style={{
@@ -1000,7 +1044,7 @@ export const VideoWindow: React.FC<VideoWindowProps> = ({
         opacity: interpolate(enterSpr, [0, 1], [0.3, 1]),
       }}
     >
-      <OffthreadVideo
+      <Video
         src={staticFile(src)}
         startFrom={startFromFrame}
         muted
@@ -1160,10 +1204,12 @@ interface FullStagePosterProps {
   accentColor?: string;
   headline: string;
   subline?: string;
+  heroVideoSrc?: string;
+  heroVideoCaption?: string;
   items: FullStagePosterItem[];
 }
 
-// 纯视觉 3D 大排版海报页（开场 / 中段过渡 / 总结专用：人物完全不出镜）
+// 纯视觉 3D 大排版海报页（开场 / 中段过渡 / 总结专用：顶层不透明遮蔽，人物完全不出镜）
 export const FullStagePoster: React.FC<FullStagePosterProps> = ({
   channelName = "熊猫怪兽AI日记",
   topicName = "H3 高质量导演台实操",
@@ -1172,6 +1218,8 @@ export const FullStagePoster: React.FC<FullStagePosterProps> = ({
   accentColor = WB_COLORS.blue,
   headline,
   subline,
+  heroVideoSrc,
+  heroVideoCaption = "5070Ti · 1.5MP 实拍原片",
   items,
 }) => {
   const frame = useCurrentFrame();
@@ -1186,9 +1234,9 @@ export const FullStagePoster: React.FC<FullStagePosterProps> = ({
   return (
     <div
       style={{
-        position: "relative",
-        width: "100%",
-        height: "100%",
+        position: "absolute",
+        inset: 0,
+        zIndex: 25,
         background:
           "linear-gradient(155deg, #E8EEF6 0%, #F4F7FB 48%, #E4ECF5 100%)",
         fontFamily: WB_FONT,
@@ -1291,16 +1339,16 @@ export const FullStagePoster: React.FC<FullStagePosterProps> = ({
               backgroundColor: "#FFFFFF",
             }}
           >
-            {/* 左栏：5px 彩线 + 眉标 + 大标题 + 副标题 */}
+            {/* 左栏：5px 彩线 + 眉标 + 大标题 + 可选实拍样片窗 */}
             <div
               style={{
-                width: 660,
+                width: 670,
                 backgroundColor: "#F4F7FB",
                 borderRight: "1.5px solid rgba(15, 23, 42, 0.09)",
-                padding: "68px 56px",
+                padding: heroVideoSrc ? "44px 50px" : "68px 56px",
                 display: "flex",
                 flexDirection: "column",
-                justifyContent: "center",
+                justifyContent: heroVideoSrc ? "space-between" : "center",
                 opacity: headerSpr,
                 transform: `translateX(${interpolate(headerSpr, [0, 1], [-22, 0])}px)`,
               }}
@@ -1313,21 +1361,21 @@ export const FullStagePoster: React.FC<FullStagePosterProps> = ({
               >
                 <div
                   style={{
-                    fontSize: 22,
+                    fontSize: 21,
                     fontWeight: 800,
                     color: accentColor,
                     letterSpacing: "0.07em",
-                    marginBottom: 14,
+                    marginBottom: 10,
                   }}
                 >
                   {kicker}
                 </div>
                 <div
                   style={{
-                    fontSize: 64,
+                    fontSize: heroVideoSrc ? 56 : 64,
                     fontWeight: 900,
                     color: WB_COLORS.ink,
-                    lineHeight: 1.15,
+                    lineHeight: 1.14,
                     letterSpacing: "-0.01em",
                   }}
                 >
@@ -1336,11 +1384,11 @@ export const FullStagePoster: React.FC<FullStagePosterProps> = ({
                 {subline && (
                   <div
                     style={{
-                      fontSize: 26,
+                      fontSize: 24,
                       fontWeight: 600,
                       color: WB_COLORS.subInk,
-                      lineHeight: 1.5,
-                      marginTop: 22,
+                      lineHeight: 1.45,
+                      marginTop: 14,
                     }}
                   >
                     {subline}
@@ -1348,33 +1396,74 @@ export const FullStagePoster: React.FC<FullStagePosterProps> = ({
                 )}
               </div>
 
-              <div
-                style={{
-                  marginTop: 48,
-                  display: "inline-flex",
-                  alignSelf: "flex-start",
-                  alignItems: "center",
-                  gap: 10,
-                  backgroundColor: "#FFFFFF",
-                  border: BORDER_3D,
-                  boxShadow: SHADOW_3D_SUB,
-                  padding: "10px 22px",
-                  borderRadius: 999,
-                  fontSize: 20,
-                  fontWeight: 800,
-                  color: WB_COLORS.ink,
-                }}
-              >
-                <span
+              {heroVideoSrc ? (
+                <div
                   style={{
-                    width: 10,
-                    height: 10,
-                    borderRadius: "50%",
-                    backgroundColor: accentColor,
+                    width: "100%",
+                    height: 312,
+                    borderRadius: 20,
+                    overflow: "hidden",
+                    border: BORDER_3D,
+                    boxShadow: SHADOW_3D_SUB,
+                    position: "relative",
+                    backgroundColor: "#0F172A",
                   }}
-                />
-                <span>{rightLabel}</span>
-              </div>
+                >
+                  <Video
+                    src={staticFile(heroVideoSrc)}
+                    muted
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                    }}
+                  />
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: 14,
+                      right: 14,
+                      backgroundColor: "rgba(22, 163, 74, 0.92)",
+                      color: "#FFFFFF",
+                      fontSize: 17,
+                      fontWeight: 800,
+                      padding: "6px 14px",
+                      borderRadius: 999,
+                      boxShadow: "0 6px 16px rgba(0,0,0,0.28)",
+                    }}
+                  >
+                    ✓ {heroVideoCaption}
+                  </div>
+                </div>
+              ) : (
+                <div
+                  style={{
+                    marginTop: 48,
+                    display: "inline-flex",
+                    alignSelf: "flex-start",
+                    alignItems: "center",
+                    gap: 10,
+                    backgroundColor: "#FFFFFF",
+                    border: BORDER_3D,
+                    boxShadow: SHADOW_3D_SUB,
+                    padding: "10px 22px",
+                    borderRadius: 999,
+                    fontSize: 20,
+                    fontWeight: 800,
+                    color: WB_COLORS.ink,
+                  }}
+                >
+                  <span
+                    style={{
+                      width: 10,
+                      height: 10,
+                      borderRadius: "50%",
+                      backgroundColor: accentColor,
+                    }}
+                  />
+                  <span>{rightLabel}</span>
+                </div>
+              )}
             </div>
 
             {/* 右栏：实心灰托盘 + 独立 3D 立体要点小卡 */}
@@ -1483,5 +1572,213 @@ export const FullStagePoster: React.FC<FullStagePosterProps> = ({
         </Elevated3DCard>
       </div>
     </div>
+  );
+};
+
+interface BeforeAfterWipeCardProps {
+  videoSrc: string;
+  foggyVideoSrc: string;
+  startFromFrame?: number;
+  windowTitle?: string;
+  leftLabel?: string;
+  rightLabel?: string;
+  bottomBadge?: string;
+}
+
+// 动态实拍左右滑杆对比组件（左侧旧底模雾气偏噪 vs 右侧新融合底模高清通透）
+export const BeforeAfterWipeCard: React.FC<BeforeAfterWipeCardProps> = ({
+  videoSrc,
+  foggyVideoSrc,
+  startFromFrame = 30,
+  windowTitle = "实拍成片画质对比 · 旧底模起雾 vs 新底模通透",
+  leftLabel = "旧底模 · 发灰起雾偏噪",
+  rightLabel = "新融合底模 · 通透锐利",
+  bottomBadge = "✓ 已移除 P 卡 LoRA · 15 步直出",
+}) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  // 第 8~68 帧滑杆从 76% 平滑拉向 22%，揭开整幅高清实拍
+  const wipeSpr = spring({
+    frame: Math.max(0, frame - 8),
+    fps,
+    durationInFrames: 56,
+    config: { damping: 22, stiffness: 80, mass: 1.0 },
+  });
+  const splitPct = interpolate(wipeSpr, [0, 1], [76, 22]);
+
+  const badgeSpr = spring({
+    frame: Math.max(0, frame - 18),
+    fps,
+    config: { damping: 15, stiffness: 170, mass: 0.65 },
+  });
+
+  return (
+    <MacWindowFrame
+      title={windowTitle}
+      width={1420}
+      height={804}
+      tiltRestX={0.6}
+      tiltRestY={-0.8}
+    >
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          position: "relative",
+          backgroundColor: "#0F172A",
+          overflow: "hidden",
+        }}
+      >
+        {/* 底层：右侧新融合底模超清通透实拍 */}
+        <Video
+          src={staticFile(videoSrc)}
+          startFrom={startFromFrame}
+          muted
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            filter: "contrast(1.06) saturate(1.08)",
+          }}
+        />
+
+        {/* 上层裁切：左侧独立旧底模发灰起雾 + 动态噪点视频源 */}
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            clipPath: `inset(0 ${100 - splitPct}% 0 0)`,
+          }}
+        >
+          <Video
+            src={staticFile(foggyVideoSrc)}
+            startFrom={startFromFrame}
+            muted
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+            }}
+          />
+        </div>
+
+        {/* 左上角旧底模橘红标签 */}
+        <div
+          style={{
+            position: "absolute",
+            top: 22,
+            left: 24,
+            backgroundColor: WB_COLORS.orange,
+            borderBottom: `3px solid ${WB_COLORS.orangeDark}`,
+            color: "#FFFFFF",
+            fontSize: 22,
+            fontWeight: 800,
+            padding: "8px 20px",
+            borderRadius: 11,
+            boxShadow: "0 10px 24px rgba(234, 88, 12, 0.36)",
+            zIndex: 10,
+          }}
+        >
+          {leftLabel}
+        </div>
+
+        {/* 右上角新底模翠绿标签 */}
+        <div
+          style={{
+            position: "absolute",
+            top: 22,
+            right: 24,
+            backgroundColor: WB_COLORS.green,
+            borderBottom: `3px solid ${WB_COLORS.greenDark}`,
+            color: "#FFFFFF",
+            fontSize: 22,
+            fontWeight: 800,
+            padding: "8px 20px",
+            borderRadius: 11,
+            boxShadow: "0 10px 24px rgba(22, 163, 74, 0.38)",
+            zIndex: 10,
+          }}
+        >
+          {rightLabel}
+        </div>
+
+        {/* 右下角移除 P 卡 LoRA 绿胶囊 */}
+        {frame >= 18 && (
+          <div
+            style={{
+              position: "absolute",
+              bottom: 24,
+              right: 24,
+              backgroundColor: "rgba(15, 23, 42, 0.88)",
+              border: `2px solid ${WB_COLORS.green}`,
+              color: "#FFFFFF",
+              fontSize: 22,
+              fontWeight: 800,
+              padding: "10px 22px",
+              borderRadius: 999,
+              boxShadow: "0 12px 28px rgba(0, 0, 0, 0.36)",
+              opacity: badgeSpr,
+              transform: `scale(${interpolate(badgeSpr, [0, 1], [0.88, 1])})`,
+              zIndex: 10,
+            }}
+          >
+            <span style={{ color: "#4ADE80" }}>{bottomBadge}</span>
+          </div>
+        )}
+
+        {/* 中央立体白色分隔滑杆 + 圆形双向箭头手柄 */}
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            bottom: 0,
+            left: `${splitPct}%`,
+            width: 4,
+            marginLeft: -2,
+            backgroundColor: "#FFFFFF",
+            boxShadow: "0 0 18px rgba(15, 23, 42, 0.55)",
+            zIndex: 12,
+          }}
+        >
+          <div
+            style={{
+              position: "absolute",
+              top: "52%",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
+              width: 56,
+              height: 56,
+              borderRadius: "50%",
+              backgroundColor: "#FFFFFF",
+              border: `3px solid ${WB_COLORS.blue}`,
+              boxShadow: "0 10px 28px rgba(15, 23, 42, 0.38)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: WB_COLORS.blue,
+              fontSize: 20,
+              fontWeight: 900,
+              letterSpacing: "-2px",
+            }}
+          >
+            ◀▶
+          </div>
+        </div>
+
+        {/* 拟物光标跟随手柄拖动 */}
+        <AnimatedCursor
+          fromX={76}
+          fromY={55}
+          toX={22}
+          toY={55}
+          moveStartFrame={8}
+          moveDurationFrames={56}
+          clickFrame={8}
+        />
+      </div>
+    </MacWindowFrame>
   );
 };

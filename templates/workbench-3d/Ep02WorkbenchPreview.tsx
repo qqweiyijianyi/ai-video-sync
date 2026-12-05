@@ -11,6 +11,7 @@ import {
 import { EP02_FULL_SUBTITLES } from "../data/ep02FullSubtitles";
 import {
   AnimatedCursor,
+  BeforeAfterWipeCard,
   BORDER_3D,
   CapsuleSubtitle,
   ChapterCard,
@@ -1401,10 +1402,10 @@ export const Ep02WorkbenchPreview: React.FC = () => {
 
   return (
     <div style={{ position: "relative", width: "100%", height: "100%" }}>
-      {/* 主人声 + 情绪分层且带人声侧链闪避的 55s BGM */}
-      <Audio src={staticFile("ep02_workbench_preview/master_55s.mp4")} volume={1} />
+      {/* 主人声 + 声画同频“痛点微闷->换底模通透释放”且带侧链闪避的 v3 BGM */}
+      <Audio src={staticFile("ep02_workbench_preview/master_55s_intra.mp4")} volume={1} />
       <Audio
-        src={staticFile("ep02_workbench_preview/sfx_pro/bgm_scored_55s.m4a")}
+        src={staticFile("ep02_workbench_preview/sfx_pro/bgm_v3_scored_55s.m4a")}
         volume={1}
       />
 
@@ -1451,10 +1452,16 @@ export const Ep02WorkbenchPreview: React.FC = () => {
           volume={0.24}
         />
       </Sequence>
+      <Sequence from={F(17.65) - 2} durationInFrames={26}>
+        <Audio
+          src={staticFile("ep02_workbench_preview/sfx_pro/swoosh-quick.mp3")}
+          volume={0.22}
+        />
+      </Sequence>
       <Sequence from={F(18.4) - 2} durationInFrames={55}>
         <Audio
           src={staticFile("ep02_workbench_preview/sfx_pro/sparkle.mp3")}
-          volume={0.16}
+          volume={0.18}
         />
       </Sequence>
       <Sequence from={F(20.9) - 2} durationInFrames={26}>
@@ -1487,7 +1494,7 @@ export const Ep02WorkbenchPreview: React.FC = () => {
           volume={0.18}
         />
       </Sequence>
-      <Sequence from={F(35.1) - 2} durationInFrames={16}>
+      <Sequence from={F(36.4) - 2} durationInFrames={16}>
         <Audio
           src={staticFile("ep02_workbench_preview/sfx_pro/click-camera.mp3")}
           volume={0.24}
@@ -1536,208 +1543,241 @@ export const Ep02WorkbenchPreview: React.FC = () => {
         />
       </Sequence>
 
-      {isFullCamIntro ? (
-        <FullStagePoster
-          rightLabel="00 开场总览"
-          kicker="COMFYUI · H3 高质量导演台"
-          accentColor={WB_COLORS.blue}
-          headline="换新底模 · 6 步实操"
-          subline="解决老版画面雾气和噪点，按这 6 步直接开跑"
-          items={[
-            { text: "更换融合底模，直接告别雾气噪点", sub: "无需 P 卡 LoRA，画面通透度与质感明显提升" },
-            { text: "15 步参数沿用，5070Ti 实测 10 秒/段", sub: "默认参数不用改，低配选 1.0 也能稳跑" },
-            { text: "云端入口一键启动，新手也能顺手跑", sub: "星球领取后租卡进入 H3 高质量导演台" },
-          ]}
-        />
-      ) : isFullCamBridge ? (
-        <FullStagePoster
-          rightLabel="总览过渡"
-          kicker="NEXT · 马上开始"
-          accentColor={WB_COLORS.green}
-          headline="手把手 6 步上手"
-          subline="换好底模后，下面直接从云端入口打开导演台"
-          items={[
-            { text: "01 换新底模（已改完，告别雾气）", done: true },
-            { text: "02 云端入口与租用显卡" },
-            { text: "03 核心参数与分辨率选择" },
-            { text: "04 人脸修复 · 2倍超分 · 改词避坑" },
-          ]}
-        />
-      ) : (
-        <WorkbenchShell
-          chapterLabel={chapterLabel}
-          steps={STEPS}
-          activeStep={activeStep}
-          presenterSrc="ep02_workbench_preview/presenter_55s.mp4"
-        >
-          {/* 2.40s - 7.70s：聚光灯 #1 多区红/蓝双标（图1风格） */}
-          <Sequence from={F(2.4)} durationInFrames={F(7.7) - F(2.4)}>
-            <SpotlightWindow
-              src="ep02_workbench_preview/shot_old_model.png"
-              spotlights={[
-                {
-                  x: 4.8,
-                  y: 19.8,
-                  w: 67.5,
-                  h: 11.2,
-                  rx: 12,
-                  label: "旧版导演台节点",
-                  labelPos: "top",
-                  tone: "blue",
-                  delayFrames: 4,
-                },
-                {
-                  x: 5.5,
-                  y: 35.6,
-                  w: 65.2,
-                  h: 6.8,
-                  rx: 14,
-                  label: "共用同一老底模",
-                  labelPos: "bottom",
-                  tone: "red",
-                  delayFrames: 26,
-                },
-              ]}
-              maskId="spot-old-model"
-            />
-          </Sequence>
+      {/* 底层常驻工作台（保证视频连续顺序解码零跳帧报错） */}
+      <WorkbenchShell
+        chapterLabel={chapterLabel}
+        steps={STEPS}
+        activeStep={activeStep}
+        presenterSrc="ep02_workbench_preview/presenter_55s_intra.mp4"
+      >
+        {/* 2.40s - 7.70s：聚光灯 #1 多区红/蓝双标 */}
+        <Sequence from={F(2.4)} durationInFrames={F(7.7) - F(2.4)}>
+          <SpotlightWindow
+            src="ep02_workbench_preview/shot_old_model.png"
+            spotlights={[
+              {
+                x: 4.8,
+                y: 19.8,
+                w: 67.5,
+                h: 11.2,
+                rx: 12,
+                label: "旧版导演台节点",
+                labelPos: "top",
+                tone: "blue",
+                delayFrames: 4,
+              },
+              {
+                x: 5.5,
+                y: 35.6,
+                w: 65.2,
+                h: 6.8,
+                rx: 14,
+                label: "共用同一老底模",
+                labelPos: "bottom",
+                tone: "red",
+                delayFrames: 26,
+              },
+            ]}
+            maskId="spot-old-model"
+          />
+        </Sequence>
 
-          {/* 7.70s - 11.80s：图1级灵动 3D 痛点卡 */}
-          <Sequence from={F(7.7)} durationInFrames={F(11.8) - F(7.7)}>
-            <FogPainStickerCard />
-          </Sequence>
+        {/* 7.70s - 11.80s：图1级灵动 3D 痛点卡 */}
+        <Sequence from={F(7.7)} durationInFrames={F(11.8) - F(7.7)}>
+          <FogPainStickerCard />
+        </Sequence>
 
-          {/* 11.80s - 15.05s：左右双 3D 立体 macOS 窗交互排查 */}
-          <Sequence from={F(11.8)} durationInFrames={F(15.05) - F(11.8)}>
-            <LoraTroubleshootCard />
-          </Sequence>
+        {/* 11.80s - 15.05s：左右双 3D 立体 macOS 窗交互排查 */}
+        <Sequence from={F(11.8)} durationInFrames={F(15.05) - F(11.8)}>
+          <LoraTroubleshootCard />
+        </Sequence>
 
-          {/* 15.05s - 20.90s：聚光灯 #2 新底模 + 移除P卡 */}
-          <Sequence from={F(15.05)} durationInFrames={F(20.9) - F(15.05)}>
-            <SpotlightWindow
-              src="ep02_workbench_preview/shot_new_model.png"
-              spotlights={[
-                {
-                  x: 5.5,
-                  y: 35.6,
-                  w: 65.2,
-                  h: 6.8,
-                  rx: 14,
-                  label: "更换新融合底模（Cobijada H3）",
-                  labelPos: "top",
-                  tone: "blue",
-                },
-              ]}
-              secondaryTag={{
-                text: "✓ 已移除 P 卡 LoRA",
-                delayFrames: F(18.4 - 15.05),
-                tone: "green",
-              }}
-              maskId="spot-new-model"
-            />
-          </Sequence>
+        {/* 15.05s - 17.65s：聚光灯 #2 新底模定位 */}
+        <Sequence from={F(15.05)} durationInFrames={F(17.65) - F(15.05)}>
+          <SpotlightWindow
+            src="ep02_workbench_preview/shot_new_model.png"
+            spotlights={[
+              {
+                x: 5.5,
+                y: 35.6,
+                w: 65.2,
+                h: 6.8,
+                rx: 14,
+                label: "更换新融合底模（Cobijada H3）",
+                labelPos: "top",
+                tone: "blue",
+              },
+            ]}
+            maskId="spot-new-model"
+          />
+        </Sequence>
 
-          {/* 20.90s - 25.40s：彻底翻新的 3D 立体参数圆环卡 */}
-          <Sequence from={F(20.9)} durationInFrames={F(25.4) - F(20.9)}>
-            <ParamsRingCard />
-          </Sequence>
+        {/* 17.65s - 20.90s：新增高能「旧底模起雾 vs 新底模通透」动态实拍左右滑杆对比 */}
+        <Sequence from={F(17.65)} durationInFrames={F(20.9) - F(17.65)}>
+          <BeforeAfterWipeCard
+            videoSrc="ep02_workbench_preview/ranfu_10s_intra.mp4"
+            foggyVideoSrc="ep02_workbench_preview/ranfu_10s_foggy.mp4"
+            startFromFrame={28}
+          />
+        </Sequence>
 
-          {/* 28.90s - 33.90s：超大蓝字章节卡 02 云端入口 */}
-          <Sequence from={F(28.9)} durationInFrames={F(33.9) - F(28.9)}>
-            <ChapterCard
-              num="02"
-              kicker="第二步"
-              titleDark="云端"
-              titleBlue="入口"
-              subtitle="加入星球领取，租卡直接打开导演台"
-            />
-          </Sequence>
+        {/* 20.90s - 25.40s：3D 立体参数圆环卡 */}
+        <Sequence from={F(20.9)} durationInFrames={F(25.4) - F(20.9)}>
+          <ParamsRingCard />
+        </Sequence>
 
-          {/* 33.90s - 38.50s：纯白网页聚光灯 + 光标点击「云端启动」 */}
-          <Sequence from={F(33.9)} durationInFrames={F(38.5) - F(33.9)}>
-            <SpotlightWindow
-              src="ep02_workbench_preview/shot_cloud_portal.png"
-              spotlights={[
-                {
-                  x: 63.5,
-                  y: 19.2,
-                  w: 18.2,
-                  h: 19.0,
-                  rx: 14,
-                  label: "点「云端入口 → 云端启动」",
-                  labelPos: "left",
-                  tone: "blue",
-                },
-              ]}
-              zoom={{ scale: 1.14, originX: 72, originY: 28 }}
-              cursorClick={{
-                fromX: 54,
-                fromY: 46,
-                toX: 75.5,
-                toY: 30.8,
-                startFrame: 12,
-                moveDurationFrames: 22,
-                clickFrame: 36,
-              }}
-              maskId="spot-cloud-portal"
-            />
-          </Sequence>
+        {/* 28.90s - 33.90s：超大蓝字章节卡 02 云端入口 */}
+        <Sequence from={F(28.9)} durationInFrames={F(33.9) - F(28.9)}>
+          <ChapterCard
+            num="02"
+            kicker="第二步"
+            titleDark="云端"
+            titleBlue="入口"
+            subtitle="加入星球领取，租卡直接打开导演台"
+          />
+        </Sequence>
 
-          {/* 38.50s - 41.80s：1:1 复刻图 2 跨 3D 窗立体胶囊抛物线飞移 */}
-          <Sequence from={F(38.5)} durationInFrames={F(41.8) - F(38.5)}>
-            <CloudThreeStepCard />
-          </Sequence>
+        {/* 33.90s - 35.60s：动静混搭：先放真实网页打开云端入口微录屏 */}
+        <Sequence from={F(33.9)} durationInFrames={F(35.6) - F(33.9)}>
+          <VideoWindow
+            src="ep02_workbench_preview/master_55s_intra.mp4"
+            startFromFrame={F(34.6)}
+            badge="进入资源库 · 展开云端入口"
+            badgeTone="blue"
+          />
+        </Sequence>
 
-          {/* 41.80s - 45.50s：动态录屏窗口 */}
-          <Sequence from={F(41.8)} durationInFrames={F(45.5) - F(41.8)}>
-            <VideoWindow
-              src="ep02_workbench_preview/master_55s.mp4"
-              startFromFrame={F(41.8)}
-              badge="左侧菜单 → 工作流 → 导演台"
-              badgeTone="blue"
-            />
-          </Sequence>
+        {/* 35.60s - 38.50s：丝滑定格纯白网页聚光灯 + 光标点击「云端启动」 */}
+        <Sequence from={F(35.6)} durationInFrames={F(38.5) - F(35.6)}>
+          <SpotlightWindow
+            src="ep02_workbench_preview/shot_cloud_portal.png"
+            spotlights={[
+              {
+                x: 63.5,
+                y: 19.2,
+                w: 18.2,
+                h: 19.0,
+                rx: 14,
+                label: "点「云端入口 → 云端启动」",
+                labelPos: "left",
+                tone: "blue",
+              },
+            ]}
+            zoom={{ scale: 1.14, originX: 72, originY: 28 }}
+            cursorClick={{
+              fromX: 56,
+              fromY: 44,
+              toX: 75.5,
+              toY: 30.8,
+              startFrame: 4,
+              moveDurationFrames: 18,
+              clickFrame: 24,
+            }}
+            maskId="spot-cloud-portal"
+          />
+        </Sequence>
 
-          {/* 45.50s - 50.20s：工作流列表聚光灯 + 光标点击 */}
-          <Sequence from={F(45.5)} durationInFrames={F(50.2) - F(45.5)}>
-            <SpotlightWindow
-              src="ep02_workbench_preview/shot_workflow_list.png"
-              spotlights={[
-                {
-                  x: 3.5,
-                  y: 52.8,
-                  w: 18.5,
-                  h: 4.5,
-                  rx: 10,
-                  label: "点进「H3 高质量导演台」",
-                  labelPos: "right",
-                  tone: "blue",
-                },
-              ]}
-              zoom={{ scale: 1.24, originX: 12, originY: 54 }}
-              cursorClick={{
-                fromX: 28,
-                fromY: 38,
-                toX: 14.5,
-                toY: 55.2,
-                startFrame: 20,
-                moveDurationFrames: 22,
-                clickFrame: 45,
-              }}
-              maskId="spot-workflow-list"
-            />
-          </Sequence>
+        {/* 38.50s - 41.80s：跨 3D 窗立体胶囊抛物线飞移 */}
+        <Sequence from={F(38.5)} durationInFrames={F(41.8) - F(38.5)}>
+          <CloudThreeStepCard />
+        </Sequence>
 
-          {/* 50.20s - 54.80s：进入导演台完整页面动态窗口 */}
-          <Sequence from={F(50.2)} durationInFrames={F(54.8) - F(50.2)}>
-            <VideoWindow
-              src="ep02_workbench_preview/master_55s.mp4"
-              startFromFrame={F(50.2)}
-              badge="✓ 进入 H3 导演台 · 准备开跑"
-              badgeTone="green"
-            />
-          </Sequence>
-        </WorkbenchShell>
+        {/* 41.80s - 45.50s：动态录屏窗口 */}
+        <Sequence from={F(41.8)} durationInFrames={F(45.5) - F(41.8)}>
+          <VideoWindow
+            src="ep02_workbench_preview/master_55s_intra.mp4"
+            startFromFrame={F(41.8)}
+            badge="左侧菜单 → 工作流 → 导演台"
+            badgeTone="blue"
+          />
+        </Sequence>
+
+        {/* 45.50s - 50.20s：工作流列表聚光灯 + 光标点击 */}
+        <Sequence from={F(45.5)} durationInFrames={F(50.2) - F(45.5)}>
+          <SpotlightWindow
+            src="ep02_workbench_preview/shot_workflow_list.png"
+            spotlights={[
+              {
+                x: 3.5,
+                y: 52.8,
+                w: 18.5,
+                h: 4.5,
+                rx: 10,
+                label: "点进「H3 高质量导演台」",
+                labelPos: "right",
+                tone: "blue",
+              },
+            ]}
+            zoom={{ scale: 1.24, originX: 12, originY: 54 }}
+            cursorClick={{
+              fromX: 28,
+              fromY: 38,
+              toX: 14.5,
+              toY: 55.2,
+              startFrame: 20,
+              moveDurationFrames: 22,
+              clickFrame: 45,
+            }}
+            maskId="spot-workflow-list"
+          />
+        </Sequence>
+
+        {/* 50.20s - 54.80s：进入导演台完整页面动态窗口 */}
+        <Sequence from={F(50.2)} durationInFrames={F(54.8) - F(50.2)}>
+          <VideoWindow
+            src="ep02_workbench_preview/master_55s_intra.mp4"
+            startFromFrame={F(50.2)}
+            badge="✓ 进入 H3 导演台 · 准备开跑"
+            badgeTone="green"
+          />
+        </Sequence>
+      </WorkbenchShell>
+
+      {/* 顶层不透明纯视觉 3D 大排版海报（人物完全不出镜） */}
+      {isFullCamIntro && (
+        <Sequence from={0} durationInFrames={F(2.4)}>
+          <FullStagePoster
+            rightLabel="00 开场总览"
+            kicker="COMFYUI · H3 高质量导演台"
+            accentColor={WB_COLORS.blue}
+            headline="换新底模 · 6 步实操"
+            subline="解决老版画面雾气和噪点，按这 6 步直接开跑"
+            heroVideoSrc="ep02_workbench_preview/ranfu_10s_intra.mp4"
+            heroVideoCaption="5070Ti 1.5MP 新底模实拍"
+            items={[
+              {
+                text: "更换融合底模，直接告别雾气噪点",
+                sub: "无需 P 卡 LoRA，画面通透度与质感明显提升",
+              },
+              {
+                text: "15 步参数沿用，5070Ti 实测 10 秒/段",
+                sub: "默认参数不用改，低配选 1.0 也能稳跑",
+              },
+              {
+                text: "云端入口一键启动，新手也能顺手跑",
+                sub: "星球领取后租卡进入 H3 高质量导演台",
+              },
+            ]}
+          />
+        </Sequence>
+      )}
+
+      {isFullCamBridge && (
+        <Sequence from={F(25.4)} durationInFrames={F(28.9) - F(25.4)}>
+          <FullStagePoster
+            rightLabel="总览过渡"
+            kicker="NEXT · 马上开始"
+            accentColor={WB_COLORS.green}
+            headline="手把手 6 步上手"
+            subline="换好底模后，下面直接从云端入口打开导演台"
+            items={[
+              { text: "01 换新底模（已改完，告别雾气）", done: true },
+              { text: "02 云端入口与租用显卡" },
+              { text: "03 核心参数与分辨率选择" },
+              { text: "04 人脸修复 · 2倍超分 · 改词避坑" },
+            ]}
+          />
+        </Sequence>
       )}
 
       {/* 底部居中黑底圆角胶囊字幕 */}
