@@ -8,3 +8,4 @@
 - **熊猫怪兽口播习惯与语感标准**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/VOICE_HABITS.md`
 - **本地工作室剪辑与交付标准**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/STUDIO_RULES.md`
 - **08 极简 3D 工作台交互风 Remotion 模板与情绪配乐脚本**：[`templates/workbench-3d/`](./templates/workbench-3d/)
+- **09 动能文字呼吸创意风（Kinetic Motion）模板与疏密节奏规范**：[`templates/kinetic-motion/`](./templates/kinetic-motion/)
