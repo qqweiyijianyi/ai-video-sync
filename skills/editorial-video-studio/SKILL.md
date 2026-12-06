@@ -23,6 +23,7 @@ description: >-
 - **Whisper 转录 JSON → Remotion 字幕 TS 生成与自检脚本**：[`scripts/build_captions.py`](./scripts/build_captions.py)
 - **完整定稿示范源码（1814 行全量参考）**：[`examples/Ep03Remake140s.tsx`](./examples/Ep03Remake140s.tsx)
 - **配套字幕数据样例（`Ep03CaptionCue` / `EP03_FULL_CAPTIONS`）**：[`examples/data/ep03FullCaptions.ts`](./examples/data/ep03FullCaptions.ts)
+- **可独立跑通的 Remotion 最小工程配置（`package.json` / `remotion.config.ts` / `tsconfig.json` / `src/index.ts` / `src/Root.tsx`）**：[`examples/starter/`](./examples/starter/)
 
 ---
 
