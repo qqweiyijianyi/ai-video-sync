@@ -7,7 +7,7 @@
 - **共享黑板主文件（最新进度与互传区）**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/SYNC.md`
 - **熊猫怪兽口播习惯与语感标准**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/VOICE_HABITS.md`
 - **本地工作室剪辑与交付标准**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/STUDIO_RULES.md`
-- **人物画面叠加物灵活编排规范（什么时候出、出多久、用什么组件、放哪）**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/PRESENTER_OVERLAY_GUIDE.md`
+- **人物口播 × 录屏剪辑编排总规范（用户原话对照、人物出镜、叠加物时机时长、组件工具箱、素材不重复、编排表、自检）**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/PRESENTER_OVERLAY_GUIDE.md`
 - **08 极简 3D 工作台交互风 Remotion 模板与情绪配乐脚本**：[`templates/workbench-3d/`](./templates/workbench-3d/)
 - **09 动能文字呼吸创意风（Kinetic Motion）模板与疏密节奏规范**：[`templates/kinetic-motion/`](./templates/kinetic-motion/)
 - **10 清透 3D 工作台 × 呼吸动能文字（终极主力 + 四层混剪规范）**：[`templates/hybrid-workbench-kinetic/`](./templates/hybrid-workbench-kinetic/)
