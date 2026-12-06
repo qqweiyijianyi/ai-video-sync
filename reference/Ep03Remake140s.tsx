@@ -570,35 +570,59 @@ const ChapterRail: React.FC<{ chapter: number }> = ({ chapter }) => {
   const frame = useCurrentFrame();
   const pulse = 0.5 + 0.5 * Math.sin(frame / 16);
   return (
-    <div style={{ position: "absolute", left: 44, top: 116, display: "flex", flexDirection: "column" }}>
+    <div style={{ position: "absolute", left: 48, top: 152, display: "flex", flexDirection: "column" }}>
       {CHAPTERS.map((name, i) => {
         const done = i < chapter;
         const cur = i === chapter;
         return (
           <React.Fragment key={name}>
-            <div style={{ display: "flex", alignItems: "center", gap: 13 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
               <div
                 style={{
-                  width: 28,
-                  height: 28,
+                  width: 44,
+                  height: 44,
                   borderRadius: "50%",
+                  flexShrink: 0,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   fontFamily: NUM,
-                  fontSize: 13,
-                  fontWeight: 800,
-                  backgroundColor: cur ? C.blue : done ? C.blueSoft : "#EEF0F3",
-                  color: cur ? "#FFFFFF" : done ? C.blue : C.muted,
-                  boxShadow: cur ? `0 0 0 ${3 + pulse * 4}px rgba(37,99,235,${0.16 - pulse * 0.08})` : "none",
+                  fontSize: 20,
+                  fontWeight: 900,
+                  backgroundColor: cur ? C.blue : done ? "#DCE8FE" : "#E5EAF2",
+                  color: cur ? "#FFFFFF" : done ? C.blue : "#94A3B8",
+                  boxShadow: cur
+                    ? `0 0 0 ${4 + pulse * 5}px rgba(37,99,235,${0.20 - pulse * 0.09}), 0 6px 16px rgba(37,99,235,0.32)`
+                    : "none",
                 }}
               >
                 {done ? "✓" : i + 1}
               </div>
-              <span style={{ fontFamily: FONT, fontSize: 18, fontWeight: cur ? 900 : 600, color: cur ? C.ink : done ? C.sub : C.muted }}>{name}</span>
+              <span
+                style={{
+                  fontFamily: FONT,
+                  fontSize: 29,
+                  fontWeight: cur ? 900 : done ? 700 : 600,
+                  color: cur ? C.ink : done ? "#334155" : "#94A3B8",
+                  letterSpacing: 0.4,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {name}
+              </span>
             </div>
             {i < CHAPTERS.length - 1 && (
-              <div style={{ width: 1.5, height: 30, marginLeft: 13.5, marginTop: 5, marginBottom: 5, backgroundColor: done ? "rgba(37,99,235,0.25)" : C.line }} />
+              <div
+                style={{
+                  width: 2.5,
+                  height: 46,
+                  marginLeft: 21,
+                  marginTop: 8,
+                  marginBottom: 8,
+                  borderRadius: 2,
+                  backgroundColor: done ? "rgba(37,99,235,0.32)" : "rgba(15,23,42,0.10)",
+                }}
+              />
             )}
           </React.Fragment>
         );
@@ -1735,18 +1759,18 @@ export const Ep03Remake140s: React.FC = () => {
           <ChapterRail chapter={chapter} />
         </AbsoluteFill>
       )}
-      {/* presenter circle — one continuous clip, 1:1 with the voice, so lips always match */}
+      {/* presenter circle — 图 3 同款比例 196px 蓝白双环，1:1 唇音同步 */}
       <div
         style={{
           position: "absolute",
           left: 44,
-          top: 866,
-          width: 164,
-          height: 164,
+          top: 830,
+          width: 196,
+          height: 196,
           borderRadius: "50%",
           overflow: "hidden",
-          border: "4px solid #FFFFFF",
-          boxShadow: "0 0 0 1.5px rgba(37,99,235,0.35), 0 14px 32px rgba(15,23,42,0.22)",
+          border: "5px solid #FFFFFF",
+          boxShadow: "0 0 0 3px rgba(37,99,235,0.48), 0 18px 38px rgba(15,23,42,0.24)",
           opacity: inWB ? 1 : 0,
           backgroundColor: "#E5E7EB",
         }}
