@@ -138,9 +138,12 @@ def run_verify_video_box(
 
 
 def start_mcp_server() -> None:
-    from mcp.server.fastmcp import FastMCP
+    try:
+        from mcp.server.mcpserver import MCPServer as _ServerCls
+    except ImportError:
+        from mcp.server.fastmcp import FastMCP as _ServerCls
 
-    mcp = FastMCP("rapidocr-vision")
+    mcp = _ServerCls("rapidocr-vision")
 
     @mcp.tool()
     def ocr_image_boxes(image_path: str, query: str = "") -> str:
@@ -173,7 +176,14 @@ def start_mcp_server() -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) >= 2 and sys.argv[1] == "--cli-video":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    if len(sys.argv) >= 2 and sys.argv[1] == "--cli-image":
+        # Usage: python rapidocr_mcp_server.py --cli-image <image> [query]
+        img = sys.argv[2]
+        q = sys.argv[3] if len(sys.argv) > 3 else ""
+        print(json.dumps(run_ocr_on_image(img, q), ensure_ascii=False, indent=2))
+    elif len(sys.argv) >= 2 and sys.argv[1] == "--cli-video":
         # Usage: python rapidocr_mcp_server.py --cli-video <video> <sec> [query]
         v = sys.argv[2]
         s = float(sys.argv[3])
