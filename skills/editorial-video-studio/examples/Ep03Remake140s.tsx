@@ -1775,7 +1775,7 @@ export const Ep03Remake140s: React.FC = () => {
           backgroundColor: "#E5E7EB",
         }}
       >
-        <Video src={staticFile("ep03_full/pres_avatar_master_raw.mp4")} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        <Clip name="pres_avatar_master_raw" dur={140.2333} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       </div>
 
       {/* L4: full-bleed shots (each with a distinct transition) */}

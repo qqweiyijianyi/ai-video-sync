@@ -16,6 +16,7 @@ description: >-
 
 - **动效、缓动与全部 15 种转场公式**：[`references/transitions-and-motion.md`](./references/transitions-and-motion.md)
 - **布局几何、设计 Token、8 大组件与 10 类分镜原型**：[`references/components-and-layout.md`](./references/components-and-layout.md)
+- **素材目录契约清单与全帧内/防越界规格**：[`references/asset-manifest.md`](./references/asset-manifest.md)
 - **音频、BGM 情绪曲线、人声闪避与 16 处音效时刻表**：[`references/audio-and-sfx.md`](./references/audio-and-sfx.md)
 - **FFmpeg / RapidOCR 命令库、50 帧验收流程与避坑指南**：[`references/qc-and-pitfalls.md`](./references/qc-and-pitfalls.md)
 - **本地 RapidOCR UI 坐标定位与校验脚本/MCP**：[`scripts/rapidocr_mcp_server.py`](./scripts/rapidocr_mcp_server.py)
