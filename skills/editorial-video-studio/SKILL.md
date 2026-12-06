@@ -20,7 +20,9 @@ description: >-
 - **FFmpeg / RapidOCR 命令库、50 帧验收流程与避坑指南**：[`references/qc-and-pitfalls.md`](./references/qc-and-pitfalls.md)
 - **本地 RapidOCR UI 坐标定位与校验脚本/MCP**：[`scripts/rapidocr_mcp_server.py`](./scripts/rapidocr_mcp_server.py)
 - **4 层广播级音轨自动混音脚本**：[`scripts/build_audio_mix.py`](./scripts/build_audio_mix.py)
+- **Whisper 转录 JSON → Remotion 字幕 TS 生成与自检脚本**：[`scripts/build_captions.py`](./scripts/build_captions.py)
 - **完整定稿示范源码（1814 行全量参考）**：[`examples/Ep03Remake140s.tsx`](./examples/Ep03Remake140s.tsx)
+- **配套字幕数据样例（`Ep03CaptionCue` / `EP03_FULL_CAPTIONS`）**：[`examples/data/ep03FullCaptions.ts`](./examples/data/ep03FullCaptions.ts)
 
 ---
 
@@ -43,7 +45,8 @@ description: >-
 2. 对原始录屏每 5 秒抽帧并 `xstack` 拼联系表，标出静置段与实操段；
 3. 导出 `30fps` 全帧内（`-g 1`）片段，并用 `ffmpeg -sseof -0.08` 批量抽取末帧静图到 `public/<ep>/last/*.jpg`（防止 Remotion 转场越界超时）；
 4. 调用 [`scripts/rapidocr_mcp_server.py`](./scripts/rapidocr_mcp_server.py) 扫描所有录屏操作帧，获取精确 `[left%, top%, width%, height%]` 与镜头切换秒数；
-5. 按 [`references/audio-and-sfx.md`](./references/audio-and-sfx.md) 与 [`scripts/build_audio_mix.py`](./scripts/build_audio_mix.py) 预混单条 48kHz 广播级音频母带（人声 75Hz 高通 + BGM 暖化避让 EQ 与情绪曲线 + 侧链闪避 + 声先画 50ms 的克制卡点 SFX + `-15.5 LUFS` 限幅）。
+5. 按 [`references/audio-and-sfx.md`](./references/audio-and-sfx.md) 与 [`scripts/build_audio_mix.py`](./scripts/build_audio_mix.py) 预混单条 48kHz 广播级音频母带（人声 75Hz 高通 + BGM 暖化避让 EQ 与情绪曲线 + 侧链闪避 + 声先画 50ms 的克制卡点 SFX + `-15.5 LUFS` 限幅）；
+6. 用 [`scripts/build_captions.py`](./scripts/build_captions.py) 将 Whisper 转录 JSON 转换为单行 ≤16 字、自动关键词标蓝、零时间重叠的 Remotion 字幕 TS 数据文件（样例见 [`examples/data/ep03FullCaptions.ts`](./examples/data/ep03FullCaptions.ts)）。
 
 ### 阶段 2｜分镜结构与视觉编排
 阅读 [`references/components-and-layout.md`](./references/components-and-layout.md) 选择适配当期口播的分镜原型：
