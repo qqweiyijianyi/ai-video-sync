@@ -8,7 +8,7 @@
 
 | 文件 | 用途 |
 | :--- | :--- |
-| [`skills/editorial-video-studio/`](./skills/editorial-video-studio/SKILL.md) | **标准可复用剪辑技能包（推荐直接加载）**：含 `SKILL.md`、15 种转场与缓动源码拆解、8 大组件与 10 类分镜原型、FFmpeg/RapidOCR 命令库、脚本与完整示范源码 |
+| [`skills/editorial-video-studio/`](./skills/editorial-video-studio/SKILL.md) | **标准可复用剪辑技能包（推荐直接加载）**：含 `SKILL.md`、15 种转场与缓动源码拆解、8 大组件与 10 类分镜原型、4 层音频/BGM/16 处音效混音规范、FFmpeg/RapidOCR 命令库、脚本与完整示范源码 |
 | [`TEMPLATE_PLAYBOOK.md`](./TEMPLATE_PLAYBOOK.md) | **图 1 之后完整分步拆解与迭代手册**：从冷启动勘察、代码架构、踩坑修复到 3 轮审美进化与后续迭代改造速查表 |
 | [`WORKFLOW.md`](./WORKFLOW.md) | **核心制作流水线精简版**：6 步端到端剪辑流程、审美底线与 RapidOCR MCP 配置指南 |
 | [`VOICE_HABITS.md`](./VOICE_HABITS.md) | 个人课程口播语感与说话习惯标准（写稿唯一真源） |
