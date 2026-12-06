@@ -23,19 +23,24 @@ const NUM = '"Segoe UI", "Microsoft YaHei UI", sans-serif';
 const MONO = '"Cascadia Code", "JetBrains Mono", Consolas, monospace';
 
 const C = {
-  bg: "#F5F6F8",
+  bg: "#EAEFF5",
+  bgTop: "#F2F5FA",
   ink: "#0F172A",
   sub: "#475569",
   muted: "#94A3B8",
-  line: "rgba(15, 23, 42, 0.08)",
+  line: "rgba(15, 23, 42, 0.10)",
   blue: "#2563EB",
   blueSoft: "#EFF4FF",
   green: "#16A34A",
   greenSoft: "#ECFDF3",
   red: "#DC2626",
+  amber: "#F59E0B",
   card: "#FFFFFF",
+  // Tactile 3D multi-layered physical shadow + top specular catch + subtle base thickness
   shadow:
-    "0 1px 2px rgba(15,23,42,0.04), 0 12px 32px -8px rgba(15,23,42,0.12), 0 32px 72px -24px rgba(15,23,42,0.16)",
+    "0 2px 4px rgba(15,23,42,0.06), 0 14px 32px -6px rgba(15,23,42,0.14), 0 34px 72px -18px rgba(15,23,42,0.18), inset 0 2px 0 rgba(255,255,255,1), inset 0 -4px 0 rgba(15,23,42,0.05)",
+  shadowActive:
+    "0 4px 10px rgba(37,99,235,0.10), 0 22px 48px -8px rgba(37,99,235,0.22), 0 42px 84px -18px rgba(15,23,42,0.22), inset 0 2px 0 rgba(255,255,255,1), inset 0 -4px 0 rgba(37,99,235,0.10)",
 };
 
 const F = (s: number) => Math.round(s * 30);
@@ -44,13 +49,13 @@ const EASE = Easing.bezier(0.22, 1, 0.36, 1);
 const ramp = (f: number, a: number, b: number) => interpolate(f, [a, b], [0, 1], { ...CL, easing: EASE });
 
 // ---- Layout constants (1920 x 1080) ----
-const STAGE = { left: 270, top: 60, right: 40, bottom: 100 };
+const STAGE = { left: 270, top: 82, right: 40, bottom: 96 };
 const STAGE_W = 1920 - STAGE.left - STAGE.right; // 1610
-const STAGE_H = 1080 - STAGE.top - STAGE.bottom; // 920
+const STAGE_H = 1080 - STAGE.top - STAGE.bottom; // 902
 const STAGE_CX = STAGE.left + STAGE_W / 2; // 1075
-const STAGE_CY = STAGE.top + STAGE_H / 2; // 520
-const CARD_W = 1488;
-const CARD_H = 837; // exact 16:9, recordings never cropped
+const STAGE_CY = STAGE.top + STAGE_H / 2; // 533
+const CARD_W = 1472;
+const CARD_H = 828; // exact 16:9, recordings never cropped
 const CARD_RECT = {
   top: STAGE_CY - CARD_H / 2,
   left: STAGE_CX - CARD_W / 2,
@@ -409,34 +414,157 @@ const FullShotInner: React.FC<{ main: number; tail: number; enter: FEnter; exit:
 };
 
 // =====================================================================
-// Persistent chrome (header, chapter rail, presenter circle, captions)
+// Persistent chrome (图 5 进化：顶部居中高清晰动态品牌微岛 + 左侧章节轨 + 字幕)
 // =====================================================================
-const Header: React.FC<{ chapter: number }> = ({ chapter }) => (
-  <div
-    style={{
-      position: "absolute",
-      left: 0,
-      right: 0,
-      top: 0,
-      height: 48,
-      padding: "0 44px",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-      borderBottom: `1px solid ${C.line}`,
-      fontFamily: FONT,
-      fontSize: 15,
-      fontWeight: 700,
-      color: C.muted,
-      letterSpacing: 0.4,
-    }}
-  >
-    <span>熊猫怪兽AI日记 / 照片高清修复</span>
-    <span>
-      {String(chapter + 1).padStart(2, "0")} {CHAPTERS[chapter]}
-    </span>
-  </div>
-);
+const BrandIsland: React.FC<{ chapter: number; progress: number; dark?: boolean }> = ({ chapter, progress, dark = false }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const hoverY = Math.sin(frame / 28) * 1.8;
+  const dotPulse = (frame % 48) / 48;
+  const sheenX = interpolate(frame % 120, [0, 36, 120], [-30, 130, 130]);
+
+  // Smooth spring accent whenever chapter changes
+  const chapterStarts = [0, F(15.1), F(53.4), F(69.6), F(92.6), F(113.2)];
+  const chF = Math.max(0, frame - chapterStarts[chapter]);
+  const chSpr = spring({ frame: chF, fps, config: { damping: 14, stiffness: 200 } });
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 0,
+        right: 0,
+        top: 14,
+        display: "flex",
+        justifyContent: "center",
+        zIndex: 85,
+        pointerEvents: "none",
+      }}
+    >
+      <div
+        style={{
+          position: "relative",
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 16,
+          padding: "10px 26px",
+          borderRadius: 999,
+          backgroundColor: dark ? "rgba(15, 23, 42, 0.78)" : "rgba(255, 255, 255, 0.96)",
+          backdropFilter: "blur(16px)",
+          border: dark ? "1.5px solid rgba(255,255,255,0.20)" : "1.5px solid rgba(37, 99, 235, 0.22)",
+          boxShadow: dark
+            ? "0 10px 30px rgba(0,0,0,0.36)"
+            : "0 2px 6px rgba(15,23,42,0.05), 0 12px 30px -6px rgba(37,99,235,0.16), inset 0 1.5px 0 #FFFFFF",
+          overflow: "hidden",
+          transform: `translateY(${hoverY}px)`,
+        }}
+      >
+        {/* Soft glass light sheen gliding across the capsule */}
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            bottom: 0,
+            left: `${sheenX}%`,
+            width: "20%",
+            transform: "skewX(-24deg)",
+            background: dark
+              ? "linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent)"
+              : "linear-gradient(90deg, transparent, rgba(37,99,235,0.12), rgba(255,255,255,0.85), transparent)",
+            pointerEvents: "none",
+          }}
+        />
+
+        {/* Living breathing sonar dot */}
+        <div style={{ position: "relative", width: 12, height: 12, flexShrink: 0 }}>
+          <div
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: "50%",
+              width: 12 + dotPulse * 18,
+              height: 12 + dotPulse * 18,
+              borderRadius: "50%",
+              transform: "translate(-50%, -50%)",
+              border: `2px solid ${dark ? "#60A5FA" : C.blue}`,
+              opacity: interpolate(dotPulse, [0, 0.2, 1], [0, 0.75, 0]),
+            }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              borderRadius: "50%",
+              backgroundColor: dark ? "#60A5FA" : C.blue,
+              boxShadow: `0 0 10px ${dark ? "#60A5FA" : C.blue}`,
+            }}
+          />
+        </div>
+
+        {/* Crisp, high-contrast brand name */}
+        <span
+          style={{
+            fontFamily: FONT,
+            fontSize: 21,
+            fontWeight: 900,
+            color: dark ? "#FFFFFF" : C.ink,
+            letterSpacing: 0.6,
+            whiteSpace: "nowrap",
+          }}
+        >
+          熊猫怪兽AI日记
+        </span>
+
+        <div style={{ width: 1.5, height: 18, backgroundColor: dark ? "rgba(255,255,255,0.25)" : "rgba(15,23,42,0.16)" }} />
+
+        {/* Episode topic */}
+        <span
+          style={{
+            fontFamily: FONT,
+            fontSize: 19,
+            fontWeight: 800,
+            color: dark ? "#93C5FD" : C.blue,
+            letterSpacing: 0.4,
+            whiteSpace: "nowrap",
+          }}
+        >
+          照片高清修复
+        </span>
+
+        {/* Live animated chapter pill */}
+        <div
+          style={{
+            padding: "4px 12px",
+            borderRadius: 999,
+            backgroundColor: dark ? "rgba(59,130,246,0.28)" : C.blueSoft,
+            border: dark ? "1px solid rgba(147,197,253,0.35)" : "1px solid rgba(37,99,235,0.18)",
+            fontFamily: FONT,
+            fontSize: 15,
+            fontWeight: 800,
+            color: dark ? "#E0F2FE" : C.blue,
+            whiteSpace: "nowrap",
+            transform: `translateY(${interpolate(chSpr, [0, 1], [8, 0])}px) scale(${interpolate(chSpr, [0, 1], [0.9, 1])})`,
+            opacity: Math.min(1, chSpr * 1.25),
+          }}
+        >
+          {String(chapter + 1).padStart(2, "0")} · {CHAPTERS[chapter]}
+        </div>
+
+        {/* Subtle real-time progress line along capsule bottom */}
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            bottom: 0,
+            height: 2.5,
+            width: `${progress}%`,
+            background: "linear-gradient(90deg, #3B82F6, #2563EB)",
+          }}
+        />
+      </div>
+    </div>
+  );
+};
 
 const ChapterRail: React.FC<{ chapter: number }> = ({ chapter }) => {
   const frame = useCurrentFrame();
@@ -671,53 +799,137 @@ const SceneZeroPrompt: React.FC = () => {
   );
 };
 
-// 15.10 - 27.10 : presenter full screen + frosted info panel
+// 15.10 - 27.10 : 图 1 → 参考图 2 排版 + 两侧暗角画面渐弱（无大白框！）
 const ScenePresenter: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const panelIn = spring({ frame: frame - F(2.6), fps, config: { damping: 18, stiffness: 150 } });
-  const node = usePop(F(3.5));
-  const sweepP = ramp(frame, F(4.4), F(4.4) + 16);
-  const solid = usePop(F(7.5));
-  const g1 = usePop(F(9.75));
-  const g2 = usePop(F(10.05));
+
+  // Gentle vignette fade-in as graphics enter
+  const vigOp = ramp(frame, F(1.4), F(2.8));
+
+  // Left editorial typography (图 2 同款：顶部竖线眉标 + 无框大字 + 底部核心卖点)
+  const eyeIn = usePop(F(1.8));
+  const heroIn = usePop(F(2.8));
+  const subIn = usePop(F(7.4));
+  const pairIn = usePop(F(9.6));
+
+  // Right floating compact node preview + 图 2 同款纯白圆角文件名胶囊
+  const tipIn = usePop(F(3.2));
+  const nodeSpr = spring({ frame: frame - F(3.6), fps, config: { damping: 16, stiffness: 155 } });
+  const sweepP = ramp(frame, F(4.5), F(4.5) + 18);
+  const pillIn = usePop(F(5.4));
+  const nodeFloat = Math.sin(frame / 28) * 3;
+
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
       <Clip name="pres_fs_15_27" dur={12.2333} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-      <div
+
+      {/* 画面左右两侧渐弱暗角（完全复刻图 2 景深层次，人脸居中自然通透） */}
+      <AbsoluteFill
         style={{
-          position: "absolute",
-          right: 64,
-          top: 110,
-          width: 600,
-          padding: "30px 32px 32px",
-          borderRadius: 22,
-          backgroundColor: "rgba(255,255,255,0.88)",
-          backdropFilter: "blur(18px)",
-          boxShadow: "0 24px 60px rgba(0,0,0,0.28)",
-          opacity: frame >= F(2.6) ? Math.min(1, panelIn * 1.2) : 0,
-          transform: `translateX(${(1 - panelIn) * 40}px)`,
+          opacity: vigOp,
+          background:
+            "linear-gradient(90deg, rgba(10,14,22,0.78) 0%, rgba(10,14,22,0.44) 22%, rgba(10,14,22,0.04) 37%, rgba(10,14,22,0.02) 62%, rgba(10,14,22,0.46) 78%, rgba(10,14,22,0.80) 100%)",
+          pointerEvents: "none",
         }}
-      >
-        <div style={{ fontFamily: FONT, fontSize: 18, fontWeight: 800, color: C.blue, letterSpacing: 1.5 }}>这期用的底模 · 开源</div>
-        <div style={{ fontFamily: NUM, fontSize: 54, fontWeight: 900, color: C.ink, lineHeight: 1.1, marginTop: 8 }}>
-          MiniMax <span style={{ color: C.blue }}>H3 Image</span>
-        </div>
+      />
+
+      {/* LEFT SIDE: 图 2 同款左侧无框编辑排版 */}
+      <div style={{ position: "absolute", left: 68, top: 146, width: 470, display: "flex", flexDirection: "column" }}>
+        {/* 顶部竖线眉标（对应图 2 左上 HEADS UP） */}
         <div
           style={{
-            marginTop: 22,
-            width: 536,
-            height: 301.5, // 16:9, no crop
-            borderRadius: 12,
+            display: "flex",
+            alignItems: "stretch",
+            gap: 16,
+            opacity: eyeIn.op,
+            transform: `translateY(${eyeIn.y}px)`,
+          }}
+        >
+          <div style={{ width: 4, borderRadius: 2, backgroundColor: "#FBBF24" }} />
+          <div>
+            <div style={{ fontFamily: NUM, fontSize: 16, fontWeight: 800, color: "#FBBF24", letterSpacing: 2 }}>CORE BASE MODEL</div>
+            <div style={{ fontFamily: FONT, fontSize: 30, fontWeight: 900, color: "#FFFFFF", marginTop: 4, textShadow: "0 4px 16px rgba(0,0,0,0.45)" }}>
+              这期用的核心底模
+            </div>
+            <div style={{ fontFamily: FONT, fontSize: 19, fontWeight: 600, color: "rgba(255,255,255,0.68)", marginTop: 4 }}>
+              MiniMax 官方开源
+            </div>
+          </div>
+        </div>
+
+        {/* 中部无框醒目主标题（对应图 2 左侧主句） */}
+        <div
+          style={{
+            marginTop: 72,
+            opacity: heroIn.op,
+            transform: `translateY(${heroIn.y}px)`,
+          }}
+        >
+          <div style={{ fontFamily: FONT, fontSize: 42, fontWeight: 900, color: "#FFFFFF", lineHeight: 1.24, textShadow: "0 6px 24px rgba(0,0,0,0.55)" }}>
+            底模直接用
+            <br />
+            <span style={{ fontFamily: NUM, fontSize: 56, color: "#60A5FA" }}>H3 Image</span>
+          </div>
+        </div>
+
+        {/* 底部递进卖点（对应图 2 左下大数字/关键词） */}
+        <div style={{ marginTop: 68 }}>
+          <div
+            style={{
+              opacity: subIn.op,
+              transform: `translateY(${subIn.y}px)`,
+              fontFamily: FONT,
+              fontSize: 30,
+              fontWeight: 900,
+              color: "#34D399",
+              textShadow: "0 4px 16px rgba(0,0,0,0.5)",
+            }}
+          >
+            模型底子非常硬
+          </div>
+          <div
+            style={{
+              marginTop: 14,
+              opacity: pairIn.op,
+              transform: `translateY(${pairIn.y}px)`,
+              display: "flex",
+              alignItems: "baseline",
+              gap: 12,
+              textShadow: "0 6px 22px rgba(0,0,0,0.55)",
+            }}
+          >
+            <span style={{ fontFamily: FONT, fontSize: 52, fontWeight: 900, color: "#FBBF24", lineHeight: 1 }}>生图 · 改图</span>
+            <span style={{ fontFamily: FONT, fontSize: 28, fontWeight: 800, color: "#FFFFFF" }}>全都能打</span>
+          </div>
+        </div>
+      </div>
+
+      {/* RIGHT SIDE: 图 2 同款右侧轻量提示 + 无巨框悬浮节点图 + 纯白文件名胶囊 */}
+      <div style={{ position: "absolute", right: 56, top: 248, width: 492, display: "flex", flexDirection: "column", gap: 16 }}>
+        <div style={{ opacity: tipIn.op, transform: `translateY(${tipIn.y}px)` }}>
+          <div style={{ fontFamily: NUM, fontSize: 16, fontWeight: 800, color: "#FBBF24", letterSpacing: 1.8 }}>TIP · 节点实拍</div>
+          <div style={{ fontFamily: FONT, fontSize: 26, fontWeight: 800, color: "#FFFFFF", marginTop: 6, textShadow: "0 4px 16px rgba(0,0,0,0.55)" }}>
+            加载底模，直接选这一行
+          </div>
+        </div>
+
+        {/* 紧凑无白框 16:9 悬浮节点卡（不裁切 + RapidOCR 荧光扫光） */}
+        <div
+          style={{
+            width: 492,
+            height: 276.75, // exact 16:9
+            borderRadius: 14,
             overflow: "hidden",
             position: "relative",
-            opacity: node.op,
-            transform: `translateY(${node.y}px)`,
-            boxShadow: "0 10px 26px rgba(15,23,42,0.22)",
+            border: "1.5px solid rgba(255,255,255,0.22)",
+            boxShadow: "0 20px 50px rgba(0,0,0,0.52)",
+            opacity: frame >= F(3.6) ? Math.min(1, nodeSpr * 1.2) : 0,
+            transform: `translateY(${(1 - nodeSpr) * 26 + nodeFloat}px)`,
           }}
         >
           <Img src={staticFile("ep03_full/h3_node_clean.png")} style={{ width: "100%", height: "100%", display: "block" }} />
-          {/* RapidOCR: unet row value at left 45.31%, top 26.67%, h 3.47% — sweep the whole row only */}
+          {/* RapidOCR verified: unet row top 26.67%, h 3.47% */}
           <div
             style={{
               position: "absolute",
@@ -726,52 +938,83 @@ const ScenePresenter: React.FC = () => {
               width: `${77.6 * sweepP}%`,
               height: "6.2%",
               borderRadius: 6,
-              backgroundColor: "rgba(96,165,250,0.28)",
+              backgroundColor: "rgba(96,165,250,0.32)",
               boxShadow: "inset 0 -2.5px 0 #60A5FA",
             }}
           />
         </div>
-        <div style={{ display: "flex", gap: 12, marginTop: 22, minHeight: 44 }}>
-          <div style={{ opacity: solid.op, transform: `translateY(${solid.y}px)` }}>
-            <Chip tone="dark" size={20}>
-              模型底子硬
-            </Chip>
-          </div>
-          <div style={{ opacity: g1.op, transform: `translateY(${g1.y}px)` }}>
-            <Chip tone="blue" size={20}>
-              生图 ✓
-            </Chip>
-          </div>
-          <div style={{ opacity: g2.op, transform: `translateY(${g2.y}px)` }}>
-            <Chip tone="blue" size={20}>
-              改图 ✓
-            </Chip>
-          </div>
+
+        {/* 图 2 同款纯白圆角文件名浮条 */}
+        <div
+          style={{
+            alignSelf: "flex-start",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 10,
+            padding: "11px 18px",
+            borderRadius: 10,
+            backgroundColor: "#FFFFFF",
+            color: C.ink,
+            boxShadow: "0 14px 34px rgba(0,0,0,0.42)",
+            opacity: pillIn.op,
+            transform: `translateY(${pillIn.y}px)`,
+          }}
+        >
+          <span
+            style={{
+              width: 24,
+              height: 24,
+              borderRadius: 6,
+              backgroundColor: C.blueSoft,
+              color: C.blue,
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontFamily: NUM,
+              fontSize: 13,
+              fontWeight: 900,
+            }}
+          >
+            H3
+          </span>
+          <span style={{ fontFamily: MONO, fontSize: 17, fontWeight: 700, color: C.ink }}>
+            minimax_h3_image_pruned_w4a8.safetensors
+          </span>
         </div>
       </div>
     </AbsoluteFill>
   );
 };
 
-// 27.10 - 38.20 : three capability cards
-const FeatureCard: React.FC<{ appear: number; active: boolean; phase: number; children: React.ReactNode }> = ({ appear, active, phase, children }) => {
+// 27.10 - 38.20 : 图 3 → 参考图 4 强化 3D 立体层次 + 讲到 16 张时弹出大屏高清图墙！
+const FeatureCard: React.FC<{ appear: number; active: boolean; dim: number; tiltY: number; phase: number; children: React.ReactNode }> = ({
+  appear,
+  active,
+  dim,
+  tiltY,
+  phase,
+  children,
+}) => {
   const frame = useCurrentFrame();
   const p = usePop(appear);
-  const float = Math.sin((frame + phase) / 28) * 3;
+  const float = Math.sin((frame + phase) / 26) * 3.5;
+  const sc = active ? 1.035 : 0.965;
+  const liftY = active ? -14 : 6;
   return (
     <div
       style={{
-        width: 500,
-        height: 600,
-        borderRadius: 22,
-        backgroundColor: C.card,
-        border: `1px solid ${active ? "rgba(37,99,235,0.35)" : C.line}`,
-        boxShadow: active ? "0 2px 4px rgba(15,23,42,0.04), 0 26px 60px -14px rgba(37,99,235,0.28)" : C.shadow,
+        width: 492,
+        height: 590,
+        borderRadius: 24,
+        background: "linear-gradient(180deg, #FFFFFF 0%, #FAFBFD 100%)",
+        border: `1.5px solid ${active ? "rgba(37,99,235,0.45)" : "rgba(15,23,42,0.11)"}`,
+        boxShadow: active ? C.shadowActive : C.shadow,
         padding: "34px 36px",
         display: "flex",
         flexDirection: "column",
-        opacity: p.op,
-        transform: `translateY(${p.y + float - (active ? 8 : 0)}px)`,
+        opacity: p.op * (1 - dim),
+        transform: `perspective(1500px) translateY(${p.y + float + liftY}px) rotateX(${active ? 1.2 : 2.5}deg) rotateY(${tiltY}deg) scale(${sc})`,
+        transformStyle: "preserve-3d",
       }}
     >
       {children}
@@ -781,57 +1024,98 @@ const FeatureCard: React.FC<{ appear: number; active: boolean; phase: number; ch
 
 const SceneFeatures: React.FC = () => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
   const s = frame / 30 + 27.1; // global seconds
   const head = usePop(4);
   const active = s < 30.78 ? 0 : s < 36.02 ? 1 : 2;
-  const L = (g: number) => F(g - 27.1); // global sec -> local frame
+  const L = (g: number) => F(g - 27.1);
 
   const steps = Math.min(6, Math.max(0, Math.floor(interpolate(s, [29.0, 30.6], [0, 6.99], CL))));
   const strike = ramp(frame, L(31.5), L(32.2));
   const box4k = ramp(frame, L(33.2), L(34.4));
+
+  // 图 4 同款前景大弹窗：讲到“最多支持 16 张图片”（36.02s）时，背景柔暗、弹出超大 16 图墙让每张图都看得清清楚楚！
+  const modalSpr = spring({ frame: frame - L(36.02), fps, config: { damping: 16, stiffness: 165, mass: 0.78 } });
+  const modalOn = s >= 36.0;
+  const bgDim = modalOn ? Math.min(1, modalSpr) : 0;
+
   const tiles = [
     "multi_item_1.jpg", "multi_item_2.jpg", "multi_item_3.jpg", "multi_item_4.jpg",
     "multi_item_5.jpg", "multi_item_6.jpg", "multi_item_7.jpg", "multi_item_8.jpg",
     "multi_item_9.jpg", "multi_room.jpg", "render_clay.jpg", "render_photo.jpg",
     "map_2d.jpg", "map_3d.jpg", "multi_result.jpg", "render_clay.jpg",
   ].map((t, i) => (i === 15 ? "ep03_full/verdict_4k_still.jpg" : `ep03_full/cases/${t}`));
-  const tileN = Math.floor(interpolate(s, [36.1, 37.7], [0, 16.99], CL));
+  const tileN = Math.floor(interpolate(s, [36.12, 37.65], [0, 16.99], CL));
 
   const label = (t: string) => <div style={{ fontFamily: NUM, fontSize: 16, fontWeight: 800, color: C.muted, letterSpacing: 2 }}>{t}</div>;
   const big = (n: React.ReactNode, unit: string, color = C.ink) => (
     <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginTop: 14 }}>
-      <span style={{ fontFamily: NUM, fontSize: 132, fontWeight: 900, color, lineHeight: 1 }}>{n}</span>
+      <span style={{ fontFamily: NUM, fontSize: 130, fontWeight: 900, color, lineHeight: 1 }}>{n}</span>
       <span style={{ fontFamily: FONT, fontSize: 40, fontWeight: 900, color: C.ink }}>{unit}</span>
     </div>
   );
   const desc = (t: string) => <div style={{ fontFamily: FONT, fontSize: 24, fontWeight: 700, color: C.sub, marginTop: 10 }}>{t}</div>;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 44 }}>
-      <div style={{ opacity: head.op, transform: `translateY(${head.y}px)`, fontFamily: FONT, fontSize: 52, fontWeight: 900, color: C.ink }}>
+    <div style={{ position: "relative", width: STAGE_W, height: STAGE_H, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 42 }}>
+      <div style={{ opacity: head.op * (1 - bgDim * 0.65), transform: `translateY(${head.y}px)`, fontFamily: FONT, fontSize: 50, fontWeight: 900, color: C.ink }}>
         底模的三个硬实力
       </div>
-      <div style={{ display: "flex", gap: 40 }}>
-        <FeatureCard appear={L(27.36)} active={active === 0} phase={0}>
+
+      {/* 3 张具象 3D 立体功能卡片 */}
+      <div style={{ display: "flex", gap: 38, transform: `scale(${1 - bgDim * 0.04})` }}>
+        <FeatureCard appear={L(27.36)} active={active === 0} dim={bgDim * 0.55} tiltY={2.4} phase={0}>
           {label("01 · SPEED")}
           {big(s < 29.0 ? "–" : steps, "步", C.blue)}
           {desc("出一张图，速度很快")}
-          <div style={{ marginTop: "auto", display: "flex", gap: 10 }}>
-            {[0, 1, 2, 3, 4, 5].map((i) => (
-              <div key={i} style={{ flex: 1, height: 12, borderRadius: 6, backgroundColor: i < steps ? C.blue : "#EEF0F3" }} />
-            ))}
+          <div style={{ marginTop: "auto", display: "flex", gap: 12 }}>
+            {[0, 1, 2, 3, 4, 5].map((i) => {
+              const lit = i < steps;
+              return (
+                <div
+                  key={i}
+                  style={{
+                    flex: 1,
+                    height: 22,
+                    borderRadius: 8,
+                    background: lit ? "linear-gradient(180deg, #3B82F6 0%, #1D4ED8 100%)" : "#E9EEF4",
+                    boxShadow: lit ? "0 6px 14px rgba(37,99,235,0.34), inset 0 1.5px 0 rgba(255,255,255,0.45)" : "inset 0 2px 4px rgba(15,23,42,0.06)",
+                  }}
+                />
+              );
+            })}
           </div>
         </FeatureCard>
 
-        <FeatureCard appear={L(30.78)} active={active === 1} phase={30}>
+        <FeatureCard appear={L(30.78)} active={active === 1} dim={bgDim * 0.55} tiltY={0} phase={30}>
           {label("02 · NATIVE 4K")}
           {big("4K", "直出", C.blue)}
           <div style={{ marginTop: 14, position: "relative", alignSelf: "flex-start" }}>
             <span style={{ fontFamily: FONT, fontSize: 24, fontWeight: 700, color: C.muted }}>不用外挂放大模型</span>
-            <div style={{ position: "absolute", left: -4, top: "54%", height: 3, width: `${strike * 104}%`, backgroundColor: C.red, borderRadius: 2 }} />
+            <div style={{ position: "absolute", left: -4, top: "54%", height: 3.5, width: `${strike * 104}%`, backgroundColor: C.red, borderRadius: 2 }} />
           </div>
-          <div style={{ marginTop: "auto", height: 170, position: "relative" }}>
-            <div style={{ position: "absolute", left: 0, bottom: 0, width: 92, height: 52, borderRadius: 6, border: `2px solid ${C.muted}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: NUM, fontSize: 16, fontWeight: 800, color: C.muted }}>
+          <div style={{ marginTop: "auto", height: 196, position: "relative" }}>
+            <div
+              style={{
+                position: "absolute",
+                left: 0,
+                bottom: 0,
+                width: 104,
+                height: 58,
+                borderRadius: 10,
+                backgroundColor: "#F1F5F9",
+                border: `2px solid ${C.muted}`,
+                boxShadow: "0 4px 10px rgba(15,23,42,0.08)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontFamily: NUM,
+                fontSize: 18,
+                fontWeight: 800,
+                color: C.muted,
+                zIndex: 2,
+              }}
+            >
               1K
             </div>
             <div
@@ -839,40 +1123,122 @@ const SceneFeatures: React.FC = () => {
                 position: "absolute",
                 left: 0,
                 bottom: 0,
-                width: 92 + (398 - 92) * box4k,
-                height: 52 + (170 - 52) * box4k,
-                borderRadius: 8,
+                width: 104 + (418 - 104) * box4k,
+                height: 58 + (196 - 58) * box4k,
+                borderRadius: 14,
                 border: `2.5px solid ${C.blue}`,
-                backgroundColor: "rgba(37,99,235,0.06)",
+                background: "linear-gradient(135deg, rgba(59,130,246,0.12) 0%, rgba(37,99,235,0.04) 100%)",
+                boxShadow: "0 14px 28px rgba(37,99,235,0.18), inset 0 1.5px 0 rgba(255,255,255,0.8)",
                 opacity: box4k > 0.01 ? 1 : 0,
                 display: "flex",
                 alignItems: "flex-start",
                 justifyContent: "flex-end",
-                padding: 10,
+                padding: 14,
                 fontFamily: NUM,
-                fontSize: 20,
+                fontSize: 24,
                 fontWeight: 900,
                 color: C.blue,
               }}
             >
-              4K
+              4K 原生
             </div>
           </div>
         </FeatureCard>
 
-        <FeatureCard appear={L(36.02)} active={active === 2} phase={60}>
+        <FeatureCard appear={L(34.6)} active={active === 2} dim={bgDim * 0.55} tiltY={-2.4} phase={60}>
           {label("03 · MULTI-REF")}
-          {big(Math.max(1, tileN), "张", C.blue)}
+          {big("16", "张", C.blue)}
           {desc("最多同时参考 16 张图")}
-          <div style={{ marginTop: "auto", display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 8 }}>
-            {tiles.map((t, i) => (
-              <div key={t} style={{ aspectRatio: "1 / 1", borderRadius: 7, overflow: "hidden", backgroundColor: "#EEF0F3", opacity: i < tileN ? 1 : 0.5 }}>
-                {i < tileN && <Img src={staticFile(t)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
-              </div>
-            ))}
+          <div style={{ marginTop: "auto", padding: "14px 18px", borderRadius: 12, backgroundColor: C.blueSoft, color: C.blue, fontFamily: FONT, fontSize: 19, fontWeight: 800 }}>
+            多图同屏组合参考 →
           </div>
         </FeatureCard>
       </div>
+
+      {/* 图 4 同款前景聚焦大卡片：16 张参考图超大高清 2×8 网格，每张 142×142px 看得一清二楚！ */}
+      {modalOn && (
+        <>
+          <div
+            style={{
+              position: "absolute",
+              inset: -24,
+              borderRadius: 24,
+              backgroundColor: `rgba(15, 23, 42, ${0.42 * bgDim})`,
+              zIndex: 25,
+            }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              width: 1380,
+              padding: "36px 42px 42px",
+              borderRadius: 24,
+              backgroundColor: "#FFFFFF",
+              border: `2.5px solid ${C.blue}`,
+              boxShadow:
+                "0 8px 20px rgba(15,23,42,0.14), 0 36px 90px -12px rgba(15,23,42,0.38), inset 0 2px 0 #FFFFFF",
+              zIndex: 30,
+              opacity: Math.min(1, modalSpr * 1.25),
+              transform: `perspective(1600px) translateY(${(1 - modalSpr) * 44}px) scale(${0.92 + 0.08 * modalSpr})`,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 28 }}>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 18 }}>
+                <span style={{ fontFamily: NUM, fontSize: 64, fontWeight: 900, color: C.blue, lineHeight: 1 }}>
+                  {Math.max(1, tileN)} <span style={{ fontFamily: FONT, fontSize: 34, color: C.ink }}>张图同屏参考</span>
+                </span>
+                <span style={{ fontFamily: FONT, fontSize: 22, fontWeight: 700, color: C.sub }}>
+                  人物 · 场景 · 家具 · 风格，一次全喂给模型
+                </span>
+              </div>
+              <Chip tone="blue" size={19}>
+                03 · MULTI-REF MAX 16
+              </Chip>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(8, 1fr)", gap: 16 }}>
+              {tiles.map((t, i) => {
+                const tSpr = spring({ frame: frame - (L(36.12) + i * 2.5), fps, config: { damping: 13, stiffness: 220 } });
+                const shown = i < tileN;
+                return (
+                  <div
+                    key={`${t}-${i}`}
+                    style={{
+                      position: "relative",
+                      aspectRatio: "1 / 1",
+                      borderRadius: 14,
+                      overflow: "hidden",
+                      backgroundColor: "#F1F5F9",
+                      border: shown ? "2px solid rgba(37,99,235,0.28)" : "1.5px solid rgba(15,23,42,0.08)",
+                      boxShadow: shown ? "0 10px 22px rgba(15,23,42,0.14)" : "none",
+                      opacity: shown ? Math.min(1, tSpr * 1.25) : 0.35,
+                      transform: shown ? `scale(${0.76 + 0.24 * tSpr})` : "scale(0.92)",
+                    }}
+                  >
+                    {shown && <Img src={staticFile(t)} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
+                    <div
+                      style={{
+                        position: "absolute",
+                        left: 7,
+                        top: 7,
+                        padding: "2px 7px",
+                        borderRadius: 6,
+                        backgroundColor: shown ? "rgba(15,23,42,0.78)" : "rgba(15,23,42,0.18)",
+                        color: "#FFFFFF",
+                        fontFamily: NUM,
+                        fontSize: 13,
+                        fontWeight: 800,
+                      }}
+                    >
+                      {String(i + 1).padStart(2, "0")}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 };
@@ -1313,18 +1679,22 @@ export const Ep03Remake140s: React.FC = () => {
   const sec = frame / 30;
   const chapter = chapterAt(sec);
   const inWB = WORKBENCH.some(([a, b]) => sec >= a && sec < b);
-  const progress = (frame / Math.max(1, durationInFrames - 1)) * 100;
+  const isDarkBg =
+    sec < 5.05 ||
+    (sec >= 9.45 && sec < 12.55) ||
+    (sec >= 15.1 && sec < 27.1) ||
+    (sec >= 92.6 && sec < 108.0);
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#000", fontFamily: FONT }}>
       <Audio src={staticFile("ep03_full/mix_full_140s.wav")} />
 
-      {/* L1: ice-white workbench background */}
+      {/* L1: deeper cool ice-white studio canvas so pure-white 3D cards physically pop! */}
       {inWB && (
-        <AbsoluteFill style={{ background: `linear-gradient(160deg, #F7F8FA 0%, #FFFFFF 50%, ${C.bg} 100%)` }}>
+        <AbsoluteFill style={{ background: `linear-gradient(160deg, ${C.bgTop} 0%, #F7F9FC 48%, ${C.bg} 100%)` }}>
           <AbsoluteFill
             style={{
-              background: `radial-gradient(circle at ${82 + Math.sin(frame / 50) * 4}% ${18 + Math.cos(frame / 44) * 4}%, rgba(37,99,235,0.05), transparent 46%), radial-gradient(circle at ${12 + Math.cos(frame / 56) * 3}% ${88 + Math.sin(frame / 48) * 3}%, rgba(22,163,74,0.035), transparent 40%)`,
+              background: `radial-gradient(circle at ${82 + Math.sin(frame / 50) * 4}% ${18 + Math.cos(frame / 44) * 4}%, rgba(37,99,235,0.075), transparent 46%), radial-gradient(circle at ${12 + Math.cos(frame / 56) * 3}% ${88 + Math.sin(frame / 48) * 3}%, rgba(22,163,74,0.05), transparent 42%)`,
             }}
           />
         </AbsoluteFill>
@@ -1359,11 +1729,9 @@ export const Ep03Remake140s: React.FC = () => {
         <SceneCloud />
       </StageShot>
 
-      {/* L3: persistent chrome */}
+      {/* L3: persistent chrome (左侧章节轨 + 顶部居中动态品牌微岛) */}
       {inWB && (
         <AbsoluteFill style={{ pointerEvents: "none" }}>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 48, backgroundColor: "rgba(255,255,255,0.7)" }} />
-          <Header chapter={chapter} />
           <ChapterRail chapter={chapter} />
         </AbsoluteFill>
       )}
@@ -1408,8 +1776,8 @@ export const Ep03Remake140s: React.FC = () => {
         <FlashCut />
       </Sequence>
 
-      {/* L5: progress + captions */}
-      <div style={{ position: "absolute", top: 0, left: 0, height: 3, width: `${progress}%`, backgroundColor: C.blue, zIndex: 90 }} />
+      {/* L5: 顶部居中高清晰动态品牌微岛（图 5 红框位置，全片清晰可见！） + 底部轻量字幕 */}
+      <BrandIsland chapter={chapter} progress={(frame / Math.max(1, durationInFrames - 1)) * 100} dark={isDarkBg} />
       <Captions sec={sec} />
     </AbsoluteFill>
   );
