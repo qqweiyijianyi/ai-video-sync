@@ -116,6 +116,10 @@ def build_broadcast_mix(
 if __name__ == "__main__":
     # Optional JSON config runner:
     # python build_audio_mix.py mix_config.json
+    if len(sys.argv) == 2 and sys.argv[1] in ("-h", "--help"):
+        print("Usage: python build_audio_mix.py <mix_config.json>")
+        print("JSON keys: voice, bgm, out, duration, sfx([{ms, file, vol}]), bgm_vol_expr, fade_in, fade_out, tmp_dir")
+        sys.exit(0)
     if len(sys.argv) != 2:
         print("Usage: python build_audio_mix.py <mix_config.json>")
         sys.exit(1)

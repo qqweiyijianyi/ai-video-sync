@@ -8,14 +8,15 @@
 
 | 文件 | 用途 |
 | :--- | :--- |
-| [`skills/editorial-video-studio/`](./skills/editorial-video-studio/SKILL.md) | **标准可复用剪辑技能包（推荐直接加载）**：含 `SKILL.md`、15 种转场与缓动源码拆解、8 大组件与 10 类分镜原型、4 层音频/BGM/16 处音效混音规范、FFmpeg/RapidOCR 命令库、脚本与完整示范源码 |
+| [`skills/editorial-video-studio/`](./skills/editorial-video-studio/SKILL.md) | **标准可复用剪辑技能包（单一真源，推荐直接加载）**：含 `SKILL.md`、5 份拆解参考文档（15 种转场/8 大组件/音频与 16 处音效/素材清单/质检避坑）、5 个自动化脚本、最小可运行 Remotion 启动脚手架与示范源码 |
 | [`TEMPLATE_PLAYBOOK.md`](./TEMPLATE_PLAYBOOK.md) | **图 1 之后完整分步拆解与迭代手册**：从冷启动勘察、代码架构、踩坑修复到 3 轮审美进化与后续迭代改造速查表 |
 | [`WORKFLOW.md`](./WORKFLOW.md) | **核心制作流水线精简版**：6 步端到端剪辑流程、审美底线与 RapidOCR MCP 配置指南 |
 | [`VOICE_HABITS.md`](./VOICE_HABITS.md) | 个人课程口播语感与说话习惯标准（写稿唯一真源） |
 | [`SYNC.md`](./SYNC.md) | 云端 Gemini 与本地 Antigravity 协同黑板 |
 | [`EPISODE_LOG.md`](./EPISODE_LOG.md) | 跨期制作台账与避坑记录 |
-| [`tools/rapidocr_mcp_server.py`](./tools/rapidocr_mcp_server.py) | 本地零付费 API 的 RapidOCR UI 坐标测绘与框选自动校验 MCP 服务 |
-| [`reference/Ep03Remake140s.tsx`](./reference/Ep03Remake140s.tsx) | EP03 冰白编辑风完整 140s 示范工程（Remotion + TypeScript） |
+| [`skills/editorial-video-studio/scripts/rapidocr_mcp_server.py`](./skills/editorial-video-studio/scripts/rapidocr_mcp_server.py) | 本地零付费 API 的 RapidOCR UI 坐标测绘与框选自动校验 MCP 服务（单一真源） |
+| [`skills/editorial-video-studio/examples/Ep03Remake140s.tsx`](./skills/editorial-video-studio/examples/Ep03Remake140s.tsx) | EP03 冰白编辑风完整 140s 示范工程（全 `<Clip>` 尾帧加固版，Remotion + TypeScript） |
+| [`skills/editorial-video-studio/examples/starter/`](./skills/editorial-video-studio/examples/starter/package.json) | 最小可运行 Remotion 启动脚手架（`package.json` / `remotion.config.ts` / `tsconfig.json` / `src/Root.tsx`） |
 
 ---
 

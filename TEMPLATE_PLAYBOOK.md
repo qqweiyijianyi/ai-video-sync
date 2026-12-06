@@ -1,7 +1,7 @@
 # 从零剪出定稿模板：完整分步拆解与迭代手册
 
 > 本文严格按时间顺序，完整拆解从拍板“从零重剪”之后实际执行的每一步命令、代码架构、设计参数、渲染踩坑修复，以及最终定型为标准模板的 3 轮迭代过程。  
-> 配合标杆源码 [`reference/Ep03Remake140s.tsx`](./reference/Ep03Remake140s.tsx) 与坐标工具 [`tools/rapidocr_mcp_server.py`](./tools/rapidocr_mcp_server.py)，后续每一期视频都可以直接按此手册复现或局部迭代。
+> 配合标杆源码 [`skills/editorial-video-studio/examples/Ep03Remake140s.tsx`](./skills/editorial-video-studio/examples/Ep03Remake140s.tsx) 与坐标工具 [`skills/editorial-video-studio/scripts/rapidocr_mcp_server.py`](./skills/editorial-video-studio/scripts/rapidocr_mcp_server.py)，后续每一期视频都可以直接按此手册复现或局部迭代。
 
 ---
 
@@ -41,7 +41,7 @@ flowchart TD
    - 核对三条原始素材时长完全一致（`140.2s`），确认人物圆框直接按原时间线 1:1 挂载即可全程口型同步，严禁跨时段剪切挪用。
 
 ### Step 2｜用 RapidOCR 扫描镜头切换点与全部 UI 坐标
-调用 [`tools/rapidocr_mcp_server.py`](./tools/rapidocr_mcp_server.py) 对关键录屏逐秒扫描文字坐标，直接拿到两类精确数据：
+调用 [`skills/editorial-video-studio/scripts/rapidocr_mcp_server.py`](./skills/editorial-video-studio/scripts/rapidocr_mcp_server.py) 对关键录屏逐秒扫描文字坐标，直接拿到两类精确数据：
 1. **精确的画面切换时刻**（例如 `wf_nodes_lora.mp4` 在 `6.8s` 还停留在 `unet name` 行，到 `7.4s` 已滚到 `lora_name / H3 image 照片修复.safetensors` 行）；
 2. **精确到 0.01% 的按钮/参数行百分比坐标**（后续直接写进 `<Focus x={} y={} w={} h={} />`）：
    - `h3_node_clean.png`：`minimax_h3_image_pruned_w4a8.safetensors` → `top: 26.67%, h: 3.47%`（整行扫光 `x=8.4%, y=25.3%, w=77.6%, h=6.2%`）
@@ -102,9 +102,9 @@ npx.cmd tsc --noEmit -p .
 **根因**：`comp_web.mp4` 自身总时长只有 `2.1667s`，但分镜加上转场尾帧（`tail`）后请求渲染到了 `2.2s`，浏览器解码器拿不到越界帧导致 Remotion 死等超时。
 
 ### Step 6｜彻底根治：批抽末帧定格图 + 封装 `Clip` 组件
-1. 用 FFmpeg 对 10 段视频切片批量抽取末帧静图存入 `public/ep03_full/last/*.jpg`：
+1. 用 FFmpeg（或直接调用 [`scripts/prep_media_clips.py`](./skills/editorial-video-studio/scripts/prep_media_clips.py) `last-frames`）对全部 11 段视频切片（含左下角嘴型同步圆框 `pres_avatar_master_raw`）批量抽取末帧静图存入 `public/ep03_full/last/*.jpg`：
    ```powershell
-   foreach ($n in @("comp_wide","comp_web","comp_blur","comp_eye_full","pres_fs_15_27","slider_full_15s","wf_nodes_lora","wf_upload","cloud_real_27s","hook_open_wipe")) {
+   foreach ($n in @("comp_wide","comp_web","comp_blur","comp_eye_full","pres_fs_15_27","slider_full_15s","wf_nodes_lora","wf_upload","cloud_real_27s","hook_open_wipe","pres_avatar_master_raw")) {
      ffmpeg -v error -y -sseof -0.08 -i "$pub\$n.mp4" -frames:v 1 -q:v 2 "$pub\last\$n.jpg"
    }
    ```

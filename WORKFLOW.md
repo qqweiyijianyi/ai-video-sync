@@ -7,7 +7,7 @@
 ## 一、全片审美与剪辑铁律（6 条硬底线）
 
 1. **一个画面只讲一件事**：拒绝白框套白框、拒绝假 Mac 红黄绿顶栏与厚重粗霓虹发光框；大块信息做成精致的功能卡片、对比条或文件清单，绝不留空洞纯文字 PPT。
-2. **录屏严格 16:9 无裁切、零推拉**：真实软件/网页录屏统一放进严格 16:9 悬浮屏（如 `1488×837`），不缩放内部视频，不裁切顶栏或底栏按钮。
+2. **录屏严格 16:9 无裁切、零推拉**：真实软件/网页录屏统一放进严格 16:9 悬浮屏（`1472×828`），不缩放内部视频，不裁切顶栏或底栏按钮。
 3. **坐标必须由 OCR 实测，绝不肉眼瞎估**：所有节点参数、按钮点击标注均先由本地 RapidOCR 测出真实像素百分比坐标，渲染后逐帧截图复检。
 4. **轻标注三手法**：
    - 节点参数行 → 荧光笔顺滑扫光（`sweep`）
@@ -33,12 +33,12 @@
 4. **案例拆图**：多图组合、素模对比、2D→3D 等官方案例拆成独立高清素材图，便于做有逻辑的输入→输出动态演进。
 
 ### 第 3 步｜用 RapidOCR MCP 实测全部 UI 坐标
-使用仓库内置的 [`tools/rapidocr_mcp_server.py`](./tools/rapidocr_mcp_server.py) 对关键操作帧运行 OCR 扫描：
+使用仓库内置的 [`skills/editorial-video-studio/scripts/rapidocr_mcp_server.py`](./skills/editorial-video-studio/scripts/rapidocr_mcp_server.py) 对关键操作帧运行 OCR 扫描：
 - 获取每个文字/按钮的精确 `pct: { left, top, width, height }`；
 - 扫描镜头切换前后的秒数，锁定每个标注精确的 `from` / `to` 出现区间，保证切页前平滑淡出、绝不残留到下一页。
 
 ### 第 4 步｜在 Remotion 中按 5 层结构编排成片
-参考 [`reference/Ep03Remake140s.tsx`](./reference/Ep03Remake140s.tsx) 的 5 层干净架构从零编写当期合成：
+参考 [`skills/editorial-video-studio/examples/Ep03Remake140s.tsx`](./skills/editorial-video-studio/examples/Ep03Remake140s.tsx) 的 5 层干净架构从零编写当期合成：
 - **L1 画布层**：冰白编辑风微渐变 + 缓慢呼吸环境光；
 - **L2 主舞台层**：`StageShot` 承接信息卡、案例拆解与 `ScreenCard` 16:9 悬浮实录（内置 `Focus` 坐标标注）；
 - **L3 固定信息层**：顶部居中明暗自适应动态品牌微岛（脉冲蓝点 + 玻璃扫光 + 实时进度条 + 章节弹性切换）+ 左侧大号清晰章节进度条（`44px` 圆点 / `29px` 章节字 / `46px` 竖线间距，上下比例匀称）+ 左下角 `196px` 1:1 同步人物小圆框（仅在白底工作台段落显示）；
@@ -89,6 +89,7 @@
      }
    }
    ```
+   > 提示：本机工作室运行时读取 `D:\AI_Video_Studio\tools\rapidocr_mcp_server.py`；若直接克隆本仓库在别处复用，将 `"args"` 指向仓库内的 `skills/editorial-video-studio/scripts/rapidocr_mcp_server.py` 即可（两者内容完全一致）。
 3. **内置 3 个工具**：
    - `ocr_image_boxes(image_path, query?)`：识别静态图片中所有文字及精确像素/百分比坐标；
    - `locate_video_text(video_path, sec, query?)`：直接按秒数抽帧并返回视频中 UI 文字坐标；
