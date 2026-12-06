@@ -21,6 +21,8 @@ description: >-
 - **本地 RapidOCR UI 坐标定位与校验脚本/MCP**：[`scripts/rapidocr_mcp_server.py`](./scripts/rapidocr_mcp_server.py)
 - **4 层广播级音轨自动混音脚本**：[`scripts/build_audio_mix.py`](./scripts/build_audio_mix.py)
 - **Whisper 转录 JSON → Remotion 字幕 TS 生成与自检脚本**：[`scripts/build_captions.py`](./scripts/build_captions.py)
+- **FFmpeg 全帧内切片 / 人物圆框 / 末帧静图 / BT.709 转码脚本**：[`scripts/prep_media_clips.py`](./scripts/prep_media_clips.py)
+- **视觉验收联系表（5 秒初筛 / 50 帧预览 / 局部放大）脚本**：[`scripts/make_qc_grid.py`](./scripts/make_qc_grid.py)
 - **完整定稿示范源码（1814 行全量参考）**：[`examples/Ep03Remake140s.tsx`](./examples/Ep03Remake140s.tsx)
 - **配套字幕数据样例（`Ep03CaptionCue` / `EP03_FULL_CAPTIONS`）**：[`examples/data/ep03FullCaptions.ts`](./examples/data/ep03FullCaptions.ts)
 - **可独立跑通的 Remotion 最小工程配置（`package.json` / `remotion.config.ts` / `tsconfig.json` / `src/index.ts` / `src/Root.tsx`）**：[`examples/starter/`](./examples/starter/)
