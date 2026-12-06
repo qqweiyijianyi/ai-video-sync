@@ -8,7 +8,8 @@
 
 | 文件 | 用途 |
 | :--- | :--- |
-| [`WORKFLOW.md`](./WORKFLOW.md) | **核心制作流水线**：6 步端到端剪辑流程、审美底线、防踩坑清单与 RapidOCR MCP 配置指南 |
+| [`TEMPLATE_PLAYBOOK.md`](./TEMPLATE_PLAYBOOK.md) | **图 1 之后完整分步拆解与迭代手册（必读）**：从冷启动勘察、代码架构、踩坑修复到 3 轮审美进化与后续迭代改造速查表 |
+| [`WORKFLOW.md`](./WORKFLOW.md) | **核心制作流水线精简版**：6 步端到端剪辑流程、审美底线与 RapidOCR MCP 配置指南 |
 | [`VOICE_HABITS.md`](./VOICE_HABITS.md) | 个人课程口播语感与说话习惯标准（写稿唯一真源） |
 | [`SYNC.md`](./SYNC.md) | 云端 Gemini 与本地 Antigravity 协同黑板 |
 | [`EPISODE_LOG.md`](./EPISODE_LOG.md) | 跨期制作台账与避坑记录 |
@@ -19,6 +20,7 @@
 
 ## 直读 Raw 地址
 
+- **模板分步拆解与迭代手册**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/TEMPLATE_PLAYBOOK.md`
 - **工作流总规范**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/WORKFLOW.md`
 - **口播语感标准**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/VOICE_HABITS.md`
 - **共享协同黑板**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/SYNC.md`
