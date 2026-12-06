@@ -1,0 +1,64 @@
+---
+name: editorial-video-studio
+description: >-
+  End-to-end Remotion video editing skill for talking-head + screen-recording tech tutorials
+  and AI workflow showcases (ice-white 3D editorial aesthetic). Use whenever editing a new
+  episode from raw audio/screen/presenter tracks, designing non-repeating transitions,
+  measuring exact UI highlight coordinates via RapidOCR, rendering previews with visual QC,
+  or iterating on the Ep03Remake140s studio template.
+---
+
+# 冰白编辑风视频剪辑技能（editorial-video-studio）
+
+本技能将已跑通并定稿的 **EP03 标杆剪辑模板** 完整拆解为可复用、可迭代的工程化工作流，适用于「真人口播 + 软件/网页录屏 + 信息可视化卡片」类横屏（1920×1080 / 30fps）视频制作。
+
+## 技能文件结构
+
+- **动效、缓动与全部 15 种转场公式**：[`references/transitions-and-motion.md`](./references/transitions-and-motion.md)
+- **布局几何、设计 Token、8 大组件与 10 类分镜原型**：[`references/components-and-layout.md`](./references/components-and-layout.md)
+- **FFmpeg / RapidOCR 命令库、50 帧验收流程与避坑指南**：[`references/qc-and-pitfalls.md`](./references/qc-and-pitfalls.md)
+- **本地 RapidOCR UI 坐标定位与校验脚本/MCP**：[`scripts/rapidocr_mcp_server.py`](./scripts/rapidocr_mcp_server.py)
+- **完整定稿示范源码（1814 行全量参考）**：[`examples/Ep03Remake140s.tsx`](./examples/Ep03Remake140s.tsx)
+
+---
+
+## 执行铁律（开工前必守）
+
+1. **先看素材再定稿，绝不盲剪**：动手写代码前必须对原录屏每 5 秒抽帧拼联系表、用 `ffprobe` 核实三轨时长与分辨率，并用 RapidOCR 实测全部 UI 按钮和参数行坐标。
+2. **一个画面只讲一件事，彻底去死板框**：无假 Mac 红黄绿顶栏、无粗发光霓虹框、无空洞纯文字 PPT；所有录屏放进严格 **16:9 无裁切悬浮屏**（`1472×828`，零推拉缩放）。
+3. **人物口型 1:1 严丝合缝**：人物原片与音频共用同一条时间轴，全屏出镜和左下角 `196px` 圆框一律按原秒数 1:1 同步，绝不挪用无口型片段，口播期间绝不跳切。
+4. **切点转场零重复**：主切点根据前后镜头关系组合 `FullShot` / `StageShot` / `FlashCut` 转场，相邻切点不复用同款效果。
+5. **所有章节名与文案全用大白话**：章节标题统一 4 字大白话（如 `前后对比 / 模型介绍 / 模型下载 / 怎么使用 / 细节实测 / 云端启动`），严禁出现“痛点、部署、链路、赋能”等 AI 术语。
+6. **未亲眼看实渲截图复核，绝不交付**：必须经过「`tsc` 零报错 → `CRF 18` 预览 + 50 帧联系表肉眼体检 → 修瑕 → `CRF 15` 终渲 + BT.709 转码 + 关键标注逐帧放大核验」闭环。
+
+---
+
+## 标准 6 阶段执行步骤
+
+### 阶段 1｜素材勘察与 OCR 坐标测绘
+按 [`references/qc-and-pitfalls.md`](./references/qc-and-pitfalls.md) 执行：
+1. 用 `ffprobe` 核对原始音频、录屏、人物录像三轨时长与分辨率；
+2. 对原始录屏每 5 秒抽帧并 `xstack` 拼联系表，标出静置段与实操段；
+3. 导出 `30fps` 全帧内（`-g 1`）片段，并用 `ffmpeg -sseof -0.08` 批量抽取末帧静图到 `public/<ep>/last/*.jpg`（防止 Remotion 转场越界超时）；
+4. 调用 [`scripts/rapidocr_mcp_server.py`](./scripts/rapidocr_mcp_server.py) 扫描所有录屏操作帧，获取精确 `[left%, top%, width%, height%]` 与镜头切换秒数。
+
+### 阶段 2｜分镜结构与视觉编排
+阅读 [`references/components-and-layout.md`](./references/components-and-layout.md) 选择适配当期口播的分镜原型：
+- 开场钩子 → 全屏原片对比 + 顶部大字（`SceneHook`）
+- 真人讲解 → 左右暗角渐弱 + 左侧竖线无框大字 + 右侧无白框 16:9 悬浮物与纯白文件名浮条（`ScenePresenter`）
+- 多指标卖点 → 3 张 3D 立体纵深卡（当前卡前浮亮蓝光）+ 细小多图自动弹出 `1380px` 前景大弹窗（`SceneFeatures`）
+- 案例演示 → 扇形预告 → 输入/输出箭头展开 → 滑块对比 → 2D 推入 3D（`SceneCases`）
+- 体积/参数对比与清单 → 红绿体积条（`SceneSize`）+ 复用高亮清单（`SceneEncoder`）
+- 软件/网页实操 → `ScreenCard` 16:9 悬浮实录 + `<Focus>`（`sweep` / `ring` / `click`，白网页压暗 `0.14`、暗界面 `0.34`）
+
+### 阶段 3｜转场编排与代码实现
+按 [`references/transitions-and-motion.md`](./references/transitions-and-motion.md) 给每个主切点分配互不重复的入场/退场组合，新建独立合成组件并注册到 `src/Root.tsx`，确保所有视频片段一律通过 `<Clip>` 播放，最后运行 `npx tsc --noEmit` 确认零报错。
+
+### 阶段 4｜50 帧预览体检与精修
+先渲染 `--crf=18` 预览版，抽取覆盖全片所有切点、卡片、标注、字幕的 50 帧拼成 6 张 3×3 联系表逐张检视；修正叠影、留白、字号与坐标偏移。
+
+### 阶段 5｜母版渲染、BT.709 转码与终检
+执行 `--crf=15` 母版渲染，再用 FFmpeg 转码为平台发布标准（`yuv420p` / `bt709` / `High@L4.1` / `CRF 16` / `AAC 192k 48kHz` / `+faststart`）；对最终 MP4 抽关键标注帧与局部放大裁切图逐张核验零偏移后交付。
+
+### 阶段 6｜同步归档与迭代沉淀
+成片定稿后更新台账记录；若本轮迭代出了更优的组件或转场手法，直接回写本技能的 `references/` 与 `examples/` 并推送远程仓库。

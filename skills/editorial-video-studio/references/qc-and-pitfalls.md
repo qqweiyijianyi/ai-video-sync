@@ -1,0 +1,81 @@
+# 命令库、质检闭环与实战避坑指南
+
+本文件沉淀了制作与迭代过程中实际执行过的全部 FFmpeg、RapidOCR、Remotion 命令，以及亲身踩过的 6 个坑和代码级根治方案。
+
+---
+
+## 一、实战命令速查（Windows PowerShell 5.1）
+
+### 1. 原始录屏每 5 秒抽帧拼 4×4 联系表（先看再剪）
+```powershell
+$src = "D:\下载\库存\...\视频.mp4"
+$dir = "D:\AI_Video_Studio\tmp\ep_scan"
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
+$i = 0
+for ($t = 1; $t -lt 140; $t += 5) {
+  ffmpeg -v error -y -ss $t -i $src -frames:v 1 -vf "scale=640:360" -q:v 3 ("$dir\v_{0:D2}.jpg" -f $i)
+  $i++
+}
+# 16 张 640x360 用 xstack 拼成单张联系表（兼容 FFmpeg 8.x，不用已废弃的 -vsync 0）
+```
+
+### 2. 批量抽取视频末帧静图（配合 `<Clip>` 根治 `delayRender` 超时）
+```powershell
+$pub = "D:\AI_Video_Studio\remotion-app\public\ep03_full"
+New-Item -ItemType Directory -Force -Path "$pub\last" | Out-Null
+foreach ($n in @("hook_open_wipe","comp_wide","comp_web","comp_blur","comp_eye_full","pres_fs_15_27","slider_full_15s","wf_nodes_lora","wf_upload","cloud_real_27s")) {
+  ffmpeg -v error -y -sseof -0.08 -i "$pub\$n.mp4" -frames:v 1 -q:v 2 "$pub\last\$n.jpg"
+}
+```
+
+### 3. RapidOCR 精确测绘视频/静图 UI 坐标
+CLI 单帧测绘（无需重启会话即可在终端调用）：
+```powershell
+$py = "D:\AI_Video_Studio\.venv\Scripts\python.exe"
+$tool = "D:\AI_Video_Studio\tools\rapidocr_mcp_server.py"
+& $py $tool --cli-video "$pub\wf_upload.mp4" 3.5 "运行"
+# 自动核验拟定标注框是否真包住了目标文字：
+& $py $tool --cli-verify "$pub\wf_nodes_lora.mp4" 8.0 15.9 77.6 62.6 5.4 "照片修复"
+```
+
+### 4. 类型检查 → 预览版 50 帧巡检
+```powershell
+Set-Location "D:\AI_Video_Studio\remotion-app"
+npx.cmd tsc --noEmit -p .
+if ($LASTEXITCODE -ne 0) { exit 1 }
+
+# 先出 CRF 18 预览版，再按 50 个覆盖所有切点/标注/字幕的秒数抽 960x540 图拼 3x3 联系表逐张肉眼检查
+npx.cmd remotion render src/index.ts Ep03-Remake-140s "$dir\preview_full.mp4" --codec=h264 --crf=18 --pixel-format=yuv420p
+```
+
+### 5. 高质量母版渲染 + 广电 BT.709 成品转码
+```powershell
+$env:TMP = "D:\AI_Video_Studio\tmp"; $env:TEMP = "D:\AI_Video_Studio\tmp"
+npx.cmd remotion render src/index.ts Ep03-Remake-140s "$dir\raw.mp4" --codec=h264 --crf=15 --pixel-format=yuv420p
+if ($LASTEXITCODE -ne 0) { exit 1 }
+
+ffmpeg -v error -y -i "$dir\raw.mp4" `
+  -c:v libx264 -preset medium -crf 16 -pix_fmt yuv420p `
+  -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 `
+  -profile:v high -level:v 4.1 -maxrate 12M -bufsize 24M `
+  -c:a aac -b:a 192k -ar 48000 -movflags +faststart "$out"
+```
+
+### 6. 局部高清放大验图（专门检查小字标注对齐精度）
+```powershell
+# 例：裁切右上角节点卡 680x560 放大核验荧光扫光是否压到相邻行
+ffmpeg -v error -y -ss 22.0 -i "$out" -frames:v 1 -vf "crop=680:560:1220:90" -q:v 2 "$qc\node_crop.jpg"
+```
+
+---
+
+## 二、6 大实战踩坑与根治方案
+
+| # | 踩坑现象 | 根因 | 根治方案 |
+| :-: | :--- | :--- | :--- |
+| 1 | Remotion 渲染报 `delayRender() timeout` 卡死 | 转场 `tail` 使 `<Video>` 请求了超出源视频总时长的帧 | 预处理 `ffmpeg -sseof -0.08` 抽末帧静图垫底，`<Clip>` 把 `<Video>` 截断在 `floor(dur*30) - 2` 帧 |
+| 2 | 工作流 `LoRA` 行与顶栏 `运行` 按钮标注偏移甚至按钮消失 | 旧窗框宽高比非 16:9 却用 `objectFit: cover`，把 16:9 录屏上下裁掉了 5.1% | 彻底去掉假顶栏，所有录屏视口强制 **16:9**（`1472×828`），叠加 RapidOCR 实测百分比坐标 |
+| 3 | 白底网页聚光灯压暗后发灰发脏 | 暗色界面用的 `0.34` 压暗系数直接套到了白底网页上 | 区分明暗界面：暗底应用 `dim={0.34}`，白底网页 `dim={0.14}` |
+| 4 | 相邻白底分镜切页时两页文字短暂叠影 | `StageShot` 尾帧过长（14 帧）且新镜头第 0 帧即刻渐显 | 尾帧收短至 `tail = 10`，新镜头入场延后到第 5 帧起步（`ramp(frame, 5, 22)`） |
+| 5 | 左下角人物圆框出现闭嘴无口型画面 | 把无口型时间段的人物切片错位挪用到了其他秒数 | 人物原片与音频共用原时间线，圆框整段直挂 1:1 对齐，绝不跨段拼凑 |
+| 6 | FFmpeg 8.x 报 `Unrecognized option 'vsync'` 或 `Fontconfig error` | 新版 FFmpeg 移除 `-vsync 0`；Windows 无默认 Fontconfig 导致 `drawtext` 失败 | 拼联系表一律改用 `xstack` 或 `hstack/vstack` 滤镜，不用 `-vsync 0` 和 `drawtext` |
