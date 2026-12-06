@@ -63,7 +63,7 @@ const CARD_RECT = {
   bottom: 1080 - (STAGE_CY + CARD_H / 2),
 };
 
-const CHAPTERS = ["痛点对比", "核心底模", "部署提醒", "节点实操", "怼脸验图", "云端一键"];
+const CHAPTERS = ["前后对比", "模型介绍", "模型下载", "怎么使用", "细节实测", "云端启动"];
 const chapterAt = (s: number) => (s < 15.1 ? 0 : s < 53.4 ? 1 : s < 69.6 ? 2 : s < 92.6 ? 3 : s < 113.2 ? 4 : 5);
 
 // =====================================================================
@@ -1437,7 +1437,7 @@ const SceneSize: React.FC = () => {
   return (
     <div style={{ width: 1320, display: "flex", flexDirection: "column", gap: 40 }}>
       <div style={{ opacity: head.op, transform: `translateY(${head.y}px)` }}>
-        <div style={{ fontFamily: FONT, fontSize: 19, fontWeight: 800, color: C.red, letterSpacing: 1.5 }}>部署前先看这一条</div>
+        <div style={{ fontFamily: FONT, fontSize: 19, fontWeight: 800, color: C.red, letterSpacing: 1.5 }}>下载前先看这一条</div>
         <div style={{ fontFamily: FONT, fontSize: 52, fontWeight: 900, color: C.ink, marginTop: 8 }}>别直接下满血版</div>
       </div>
 
