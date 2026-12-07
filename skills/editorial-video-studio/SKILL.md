@@ -25,7 +25,8 @@ description: >-
 - **Whisper 转录 JSON → Remotion 字幕 TS 生成与自检脚本**：[`scripts/build_captions.py`](./scripts/build_captions.py)
 - **FFmpeg 全帧内切片 / 人物圆框 / 末帧静图 / BT.709 转码脚本**：[`scripts/prep_media_clips.py`](./scripts/prep_media_clips.py)
 - **视觉验收联系表（5 秒初筛 / 50 帧预览 / 局部放大）脚本**：[`scripts/make_qc_grid.py`](./scripts/make_qc_grid.py)
-- **完整定稿示范源码（1814 行全量参考）**：[`examples/Ep03Remake140s.tsx`](./examples/Ep03Remake140s.tsx)
+- **完整定稿示范源码（经典基础版 1814 行）**：[`examples/Ep03Remake140s.tsx`](./examples/Ep03Remake140s.tsx)
+- **逐句实时交互与高动感推倒重做示范源码（V3 进阶版）**：[`examples/Ep03FreshV3_140s.tsx`](./examples/Ep03FreshV3_140s.tsx)
 - **可复用高弹动效引擎组件库（K01/K02/K06/K07/K09/K10/K12/K13）**：[`examples/KineticKit.tsx`](./examples/KineticKit.tsx)
 - **配套字幕数据样例（`Ep03CaptionCue` / `EP03_FULL_CAPTIONS`）**：[`examples/data/ep03FullCaptions.ts`](./examples/data/ep03FullCaptions.ts)
 - **可独立跑通的 Remotion 最小工程配置（`package.json` / `remotion.config.ts` / `tsconfig.json` / `src/index.ts` / `src/Root.tsx`）**：[`examples/starter/`](./examples/starter/)
@@ -39,7 +40,9 @@ description: >-
 3. **人物口型 1:1 严丝合缝**：人物原片与音频共用同一条时间轴，全屏出镜和左下角 `196px` 圆框一律按原秒数 1:1 同步，绝不挪用无口型片段，口播期间绝不跳切。
 4. **切点转场零重复**：主切点根据前后镜头关系组合 `FullShot` / `StageShot` / `FlashCut` 转场，相邻切点不复用同款效果。
 5. **所有章节名与文案全用大白话**：章节标题统一 4 字大白话（如 `前后对比 / 模型介绍 / 模型下载 / 怎么使用 / 细节实测 / 云端启动`），严禁出现“痛点、部署、链路、赋能”等 AI 术语。
-6. **未亲眼看实渲截图复核，绝不交付**：必须经过「`tsc` 零报错 → `CRF 18` 预览 + 50 帧联系表肉眼体检 → 修瑕 → `CRF 15` 终渲 + BT.709 转码 + 关键标注逐帧放大核验」闭环。
+6. **未亲眼看实渲截图复核，绝不交付**：必须经过「`tsc` 零报错 → `CRF 18` 预览 + 覆盖切点的密集联系表肉眼体检 → 修瑕 → `CRF 15` 终渲 + BT.709 转码 + 终版抽帧与响度终检」闭环。
+7. **全切片首尾帧 `[FIRST]+[LAST]` 强制肉眼审核**：所有从原片切出的 MP4 片段在写代码前必须生成「首帧 + 末帧」双栏联系表并用视觉工具逐行核对，确保片头无上镜头残留、片尾距下一硬切点留足 `≥0.25s` 安全余量，彻底杜绝串帧闪屏。
+8. **大改版一律独立目录推倒重做，且必须逐句交互演绎**：涉及内容或节奏重构时，绝不在旧版成品或旧素材目录上硬打补丁覆盖，必须新建独立 `public/<ep_new>/` 与全新组件名、输出全新不覆盖的成片文件；口播讲到哪个功能，画面就同步做对应的实时交互演示（如 6 步采样进度灯逐格变清、红叉划掉旧方案、组件抛物线飞入），拒绝静态白底卡贴图。
 
 ---
 
@@ -49,7 +52,7 @@ description: >-
 按 [`references/qc-and-pitfalls.md`](./references/qc-and-pitfalls.md) 执行：
 1. 用 `ffprobe` 核对原始音频、录屏、人物录像三轨时长与分辨率；
 2. 对原始录屏每 5 秒抽帧并 `xstack` 拼联系表，标出静置段与实操段；
-3. 导出 `30fps` 全帧内（`-g 1`）片段，并用 `ffmpeg -sseof -0.08` 批量抽取末帧静图到 `public/<ep>/last/*.jpg`（防止 Remotion 转场越界超时）；
+3. 导出 `30fps` 全帧内（`-g 1`）片段，用 `ffmpeg -sseof -0.08` 批量抽取末帧静图到 `public/<ep>/last/*.jpg`（防止 Remotion 转场越界超时），**并立即拼接全切片 `[FIRST]+[LAST]` 联系表逐行肉眼审查，确认无任何首尾串帧后再进入编码**；
 4. 调用 [`scripts/rapidocr_mcp_server.py`](./scripts/rapidocr_mcp_server.py) 扫描所有录屏操作帧，获取精确 `[left%, top%, width%, height%]` 与镜头切换秒数；
 5. 按 [`references/audio-and-sfx.md`](./references/audio-and-sfx.md) 与 [`scripts/build_audio_mix.py`](./scripts/build_audio_mix.py) 预混单条 48kHz 广播级音频母带（人声 75Hz 高通 + BGM 暖化避让 EQ 与情绪曲线 + 侧链闪避 + 声先画 50ms 的克制卡点 SFX + `-15.5 LUFS` 限幅）；
 6. 用 [`scripts/build_captions.py`](./scripts/build_captions.py) 将 Whisper 转录 JSON 转换为单行 ≤16 字、自动关键词标蓝、零时间重叠的 Remotion 字幕 TS 数据文件（样例见 [`examples/data/ep03FullCaptions.ts`](./examples/data/ep03FullCaptions.ts)）。

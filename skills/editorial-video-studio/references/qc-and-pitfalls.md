@@ -1,6 +1,6 @@
 # 命令库、质检闭环与实战避坑指南
 
-本文件沉淀了制作与迭代过程中实际执行过的全部 FFmpeg、RapidOCR、Remotion 命令，以及亲身踩过的 6 个坑和代码级根治方案。
+本文件沉淀了制作与迭代过程中实际执行过的全部 FFmpeg、RapidOCR、Remotion 命令，以及亲身踩过的 8 个坑和代码级根治方案。
 
 ---
 
@@ -67,9 +67,23 @@ ffmpeg -v error -y -i "$dir\raw.mp4" `
 ffmpeg -v error -y -ss 22.0 -i "$out" -frames:v 1 -vf "crop=680:560:1220:90" -q:v 2 "$qc\node_crop.jpg"
 ```
 
+### 7. 全切片首尾帧 `[FIRST]+[LAST]` 边界防串帧巡检（切完必做）
+```powershell
+# 对 public/<ep> 下每个切片提取首帧（+0.05s）并与 last/<name>.jpg 左右拼接，再用视觉工具逐行确认零串帧
+$pub = "D:\AI_Video_Studio\remotion-app\public\ep03_fresh_v3"
+$audit = "D:\AI_Video_Studio\tmp\clip_boundary_audit"
+New-Item -ItemType Directory -Force -Path $audit | Out-Null
+foreach ($f in Get-ChildItem "$pub\*.mp4") {
+  $n = $f.BaseName
+  ffmpeg -v error -y -ss 0.05 -i $f.FullName -frames:v 1 -vf "scale=640:360" -q:v 2 "$audit\${n}_first.jpg"
+  ffmpeg -v error -y -i "$audit\${n}_first.jpg" -i "$pub\last\$n.jpg" `
+    -filter_complex "[0:v]scale=640:360[a];[1:v]scale=640:360[b];[a][b]hstack" -frames:v 1 -q:v 2 "$audit\${n}_pair.jpg"
+}
+```
+
 ---
 
-## 二、6 大实战踩坑与根治方案
+## 二、8 大实战踩坑与根治方案
 
 | # | 踩坑现象 | 根因 | 根治方案 |
 | :-: | :--- | :--- | :--- |
@@ -79,3 +93,5 @@ ffmpeg -v error -y -ss 22.0 -i "$out" -frames:v 1 -vf "crop=680:560:1220:90" -q:
 | 4 | 相邻白底分镜切页时两页文字短暂叠影 | `StageShot` 尾帧过长（14 帧）且新镜头第 0 帧即刻渐显 | 尾帧收短至 `tail = 10`，新镜头入场延后到第 5 帧起步（`ramp(frame, 5, 22)`） |
 | 5 | 左下角人物圆框出现闭嘴无口型画面 | 把无口型时间段的人物切片错位挪用到了其他秒数 | 人物原片与音频共用原时间线，圆框整段直挂 1:1 对齐，绝不跨段拼凑 |
 | 6 | FFmpeg 8.x 报 `Unrecognized option 'vsync'` 或 `Fontconfig error` | 新版 FFmpeg 移除 `-vsync 0`；Windows 无默认 Fontconfig 导致 `drawtext` 失败 | 拼联系表一律改用 `xstack` 或 `hstack/vstack` 滤镜，不用 `-vsync 0` 和 `drawtext` |
+| 7 | 切片尾帧或片头闪现 0.3 秒下一网页/白屏（如 0:12 眼部对比闪入白色网页） | 仅凭 5 秒粗扫描估算切片边界，未实测原片 0.25s 精确硬切点，且未肉眼审看全切片首尾帧 | 遇硬切点先用 `0.25s` 步长定位精确切帧秒数并留 `≥0.25s` 安全缓冲；切完后强制拼接全切片 `[FIRST]+[LAST]` 联系表逐行审看 |
+| 8 | 迭代版本画面不够饱满，或在原素材上硬打补丁导致旧版被误污染 | 在旧静态卡片上叠小印章应付了事，且复用旧素材目录与输出路径 | 大改版一律新建隔离目录 `public/<ep_new>/` 与全新独立组件（见 `examples/Ep03FreshV3_140s.tsx`），输出全新不覆盖的 MP4；口播讲到哪个功能就用组件实时演绎该功能 |
