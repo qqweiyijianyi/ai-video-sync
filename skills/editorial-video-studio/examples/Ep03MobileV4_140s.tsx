@@ -16,6 +16,7 @@ import { EP03_SKILL_CAPTIONS, Ep03SkillCaptionCue } from "../data/ep03SkillRebui
 import {
   CountRoll,
   DualTogglePill,
+  ImageCompareSlider,
   KINETIC_SPRING,
   LiquidChapterBanner,
   MOBILE_TYPE,
@@ -731,13 +732,25 @@ const Captions: React.FC<{ sec: number }> = ({ sec }) => {
 // 全 14 段逐句互动分镜（全面遵守 3 大全新全局铁律）
 // ══════════════════════════════════════════════════════════════════════════════
 
-// 1. 开场 4K 擦除（0.00s – 2.35s）：大字标题 + 单处上半区 MobileAnchorCard，底部 160px 零杂物
+// 1. 开场 4K 丝滑双图擦除（0.00s – 2.35s）：K22 ImageCompareSlider 零卡顿零黑条
 const SceneHook: React.FC = () => {
   const eyePop = useSnapPop(3, { fromScale: 0.78, fromY: 14 });
   const titlePop = useSnapPop(7, { fromScale: 0.72, fromY: 18 });
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      <Clip name="hook_open_wipe" dur={2.5} />
+      <ImageCompareSlider
+        beforeSrc={ASSET("compare_before.jpg")}
+        afterSrc={ASSET("compare_after.jpg")}
+        beforeSide="left"
+        objectPosition="50% 48%"
+        wipeFrames={[6, 62]}
+        wipeValues={[86, 16]}
+        initialZoom={1.0}
+        zoomStartFrame={0}
+        zoomEndFrame={70}
+        zoomScale={1.06}
+        zoomOrigin="50% 48%"
+      />
       <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 320, background: "linear-gradient(180deg, rgba(10,14,22,0.62) 0%, rgba(10,14,22,0) 100%)" }} />
       <div style={{ position: "absolute", left: 72, top: 88 }}>
         <div style={{ fontFamily: FONT, fontSize: 30, fontWeight: 900, color: C.gold, letterSpacing: 2, marginBottom: 10, textShadow: "0 3px 14px rgba(0,0,0,0.52)", ...eyePop }}>
@@ -751,16 +764,28 @@ const SceneHook: React.FC = () => {
         title="左原图 ｜ 右4K精修"
         tone="blue"
         position="top-right"
-        startFrame={16}
+        startFrame={14}
       />
     </AbsoluteFill>
   );
 };
 
-// 2. 全景前后对比（2.35s – 5.05s）：单处上半区 MobileAnchorCard，底部 160px 彻底清场
+// 2. 全景前后对比（2.35s – 5.05s）：K22 双图往返丝滑扫过，零手抖掉帧
 const SceneWide: React.FC = () => (
   <AbsoluteFill style={{ background: "#000" }}>
-    <Clip name="comp_wide" dur={2.9} />
+    <ImageCompareSlider
+      beforeSrc={ASSET("compare_before.jpg")}
+      afterSrc={ASSET("compare_after.jpg")}
+      beforeSide="left"
+      objectPosition="50% 48%"
+      wipeFrames={[4, 42, 76]}
+      wipeValues={[22, 82, 14]}
+      initialZoom={1.04}
+      zoomStartFrame={0}
+      zoomEndFrame={80}
+      zoomScale={1.08}
+      zoomOrigin="50% 48%"
+    />
     <MobileAnchorCard
       title="实录 · 修复前后对比"
       bullets={[{ text: "皮肤发丝自然清晰", startFrame: 20 }]}
@@ -771,7 +796,7 @@ const SceneWide: React.FC = () => (
   </AbsoluteFill>
 );
 
-// 3. 痛点红圈 3 连扫 + 倾斜橙章（5.05s – 9.45s）：全部标签升级 30px+ 粗体，零底部遮挡
+// 3. 痛点原图无级放大 2.75× 检视噪点锯齿（5.05s – 9.45s）：纯无损原图平滑推近，零慢放卡顿、零软件缩放黑条
 const SceneProblem: React.FC = () => {
   const frame = useCurrentFrame();
   const isBlur = frame >= F(2.15);
@@ -779,15 +804,25 @@ const SceneProblem: React.FC = () => {
   const resPop = useSnapPop(15, { fromScale: 0.74, fromY: 10 });
   const blurPop = useSnapPop(F(2.18), { fromScale: 0.72, fromY: 10 });
 
+  const zoomP = interpolate(frame, [F(2.05), F(2.42)], [1.0, 2.75], { ...CL, easing: Easing.inOut(Easing.cubic) });
+  const drift = interpolate(frame, [0, F(2.05)], [1.0, 1.04], CL);
+  const imgScale = frame < F(2.05) ? drift : zoomP;
+
   return (
     <ScreenCard>
-      {!isBlur ? (
-        <Clip name="comp_web" dur={2.3} />
-      ) : (
-        <Sequence from={F(2.15)} durationInFrames={F(3.5)} layout="none">
-          <Clip name="comp_blur" dur={2.4667} />
-        </Sequence>
-      )}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          transform: `scale(${imgScale})`,
+          transformOrigin: "59% 47%",
+        }}
+      >
+        <Img
+          src={ASSET("compare_before.jpg")}
+          style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 48%" }}
+        />
+      </div>
 
       {!isBlur ? (
         <>
@@ -801,16 +836,16 @@ const SceneProblem: React.FC = () => {
       ) : (
         <>
           <div style={{ position: "absolute", left: 28, top: 24, ...blurPop }}>
-            <Chip tone="red">放大 700% 看原图问题</Chip>
+            <Chip tone="red">放大看原图噪点问题</Chip>
           </div>
-          <Focus x={24} y={56} w={30} h={24} from={2.25} to={4.35} mode="ring" color="orange" label="皮肤噪点色块" labelPos="bottom" />
-          <Focus x={40} y={24} w={24} h={20} from={2.38} to={4.35} mode="ring" color="orange" label="眼部发糊" labelPos="top" />
-          <Focus x={5} y={18} w={25} h={22} from={2.50} to={4.35} mode="ring" color="orange" label="发丝锯齿" labelPos="bottom" />
+          <Focus x={14} y={38} w={24} h={22} from={2.35} to={4.35} mode="ring" color="orange" label="皮肤噪点色块" labelPos="top" />
+          <Focus x={48} y={56} w={26} h={22} from={2.48} to={4.35} mode="ring" color="orange" label="眼部发糊" labelPos="bottom" />
+          <Focus x={66} y={14} w={24} h={24} from={2.60} to={4.35} mode="ring" color="orange" label="发丝锯齿" labelPos="bottom" />
 
-          <div style={{ position: "absolute", right: 56, bottom: 56, zIndex: 28 }}>
+          <div style={{ position: "absolute", left: 48, bottom: 52, zIndex: 28 }}>
             <StampSlam
               text="满屏噪点锯齿?"
-              startFrame={F(2.62)}
+              startFrame={F(2.70)}
               tone="orange"
               rotateDeg={-3.5}
               fontSize={56}
@@ -823,10 +858,19 @@ const SceneProblem: React.FC = () => {
   );
 };
 
-// 4. 全屏眼部高清复原（9.45s – 12.55s）：彻底根治手机看不清痛点！单处上半区 MobileAnchorCard 收口，底部 160px 零遮挡
+// 4. 全屏眼部高清复原（9.45s – 12.55s）：双图 2.75× 眼部特写丝滑扫清，零卡顿零水印零白页穿帮！
 const SceneEyePayoff: React.FC = () => (
   <AbsoluteFill style={{ background: "#000" }}>
-    <Clip name="comp_eye_full" dur={2.6} />
+    <ImageCompareSlider
+      beforeSrc={ASSET("compare_before.jpg")}
+      afterSrc={ASSET("compare_after.jpg")}
+      beforeSide="left"
+      objectPosition="50% 48%"
+      initialZoom={2.75}
+      zoomOrigin="59% 47%"
+      wipeFrames={[8, 68]}
+      wipeValues={[88, 6]}
+    />
     <MobileAnchorCard
       title="修复后 · 细节清晰"
       bullets={[
@@ -1082,44 +1126,40 @@ const ScenePresenter: React.FC = () => {
           </div>
         )}
 
-        {/* 注意（同屏左右零复读铁律）：新期参考本段时，若左侧已放 DualTogglePill 滑块，右侧应放对应的高清实图成果预览或直接单侧留白，避免与左侧滑块重复出现相同标题词 */}
+        {/* 严格执行「同屏左右零复读铁律」：左侧已是文生图⇄改图修复滑块，右侧直接展示对应实图效果，零文字复读！ */}
         {inBeat3 && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-            <div
-              style={{
-                background: !isEditFocus ? "rgba(37,99,235,0.92)" : "rgba(15,23,42,0.76)",
-                borderRadius: 24,
-                padding: "26px 30px",
-                border: !isEditFocus ? "2px solid #93C5FD" : "1.5px solid rgba(255,255,255,0.18)",
-                boxShadow: "0 20px 44px rgba(0,0,0,0.40)",
-                opacity: modeCard1.opacity,
-                transform: `${modeCard1.transform} scale(${!isEditFocus ? 1.03 : 0.97})`,
-              }}
-            >
-              <div style={{ fontFamily: FONT, fontSize: 38, fontWeight: 900, color: "#FFFFFF", marginBottom: 8 }}>
-                01 · 文生图
-              </div>
-              <div style={{ fontFamily: FONT, fontSize: 28, fontWeight: 700, color: !isEditFocus ? "#DBEAFE" : "#CBD5E1" }}>
-                直接输入想法出高清图
-              </div>
-            </div>
-
-            <div
-              style={{
-                background: isEditFocus ? "rgba(37,99,235,0.94)" : "rgba(15,23,42,0.76)",
-                borderRadius: 24,
-                padding: "26px 30px",
-                border: isEditFocus ? "2px solid #93C5FD" : "1.5px solid rgba(255,255,255,0.18)",
-                boxShadow: isEditFocus ? "0 20px 48px rgba(37,99,235,0.48)" : "0 20px 44px rgba(0,0,0,0.40)",
-                opacity: modeCard2.opacity,
-                transform: `${modeCard2.transform} scale(${isEditFocus ? 1.04 : 0.97})`,
-              }}
-            >
-              <div style={{ fontFamily: FONT, fontSize: 38, fontWeight: 900, color: "#FFFFFF", marginBottom: 8 }}>
-                02 · 改图修复
-              </div>
-              <div style={{ fontFamily: FONT, fontSize: 28, fontWeight: 700, color: isEditFocus ? "#DBEAFE" : "#CBD5E1" }}>
-                老照片 / 糊图一键高清
+          <div
+            style={{
+              background: "rgba(15,23,42,0.88)",
+              borderRadius: 26,
+              padding: 16,
+              border: "2px solid rgba(96,165,250,0.48)",
+              boxShadow: "0 24px 54px rgba(0,0,0,0.52)",
+              opacity: modeCard1.opacity,
+              transform: modeCard1.transform,
+            }}
+          >
+            <div style={{ position: "relative", width: "100%", height: 340, borderRadius: 18, overflow: "hidden" }}>
+              {!isEditFocus ? (
+                <Img
+                  src={ASSET("cases/render_photo.jpg")}
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                />
+              ) : (
+                <ImageCompareSlider
+                  beforeSrc={ASSET("compare_before.jpg")}
+                  afterSrc={ASSET("compare_after.jpg")}
+                  beforeSide="left"
+                  objectPosition="50% 48%"
+                  wipeFrames={[F(25.35 - 15.1), F(26.9 - 15.1)]}
+                  wipeValues={[82, 16]}
+                  showHandle={false}
+                />
+              )}
+              <div style={{ position: "absolute", left: 16, top: 16 }}>
+                <Chip tone={isEditFocus ? "green" : "blue"} style={{ fontSize: 26, padding: "8px 20px" }}>
+                  {isEditFocus ? "糊图一键修清实拍" : "原生 4K 直出样片"}
+                </Chip>
               </div>
             </div>
           </div>
@@ -1722,16 +1762,35 @@ const SceneWorkflow: React.FC = () => {
   );
 };
 
-// 12. 全屏 707% 细节滑块实测（92.60s – 108.00s）：单处上半区 MobileAnchorCard，尾帧 100% 锐利眼部零穿帮
+// 12. 全屏 15.4s 双图终极对比滑块 + 无级推镜眼睛发丝（92.60s – 108.00s）：K22 亚像素丝滑推镜，零鼠标卡顿与缩放黑条！
 const SceneSliderFull: React.FC = () => {
   const frame = useCurrentFrame();
   const s = 92.60 + frame / FPS;
-  const isEye = s >= 100.2;
+  const isEye = s >= 100.0;
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      <Clip name="slider_full_15s" dur={15.5} />
+      <ImageCompareSlider
+        beforeSrc={ASSET("compare_before.jpg")}
+        afterSrc={ASSET("compare_after.jpg")}
+        beforeSide="left"
+        objectPosition="50% 48%"
+        initialZoom={1.0}
+        zoomStartFrame={F(99.6 - 92.6)}
+        zoomEndFrame={F(101.0 - 92.6)}
+        zoomScale={2.85}
+        zoomOrigin="59% 47%"
+        wipeFrames={[
+          F(0.4),
+          F(3.8),
+          F(6.8),
+          F(8.6),
+          F(12.2),
+          F(14.5),
+        ]}
+        wipeValues={[84, 14, 72, 86, 12, 5]}
+      />
       <MobileAnchorCard
-        title={isEye ? "放大 700% · 看眼睛发丝" : "拖动滑块 · 看修复效果"}
+        title={isEye ? "放大特写 · 看眼睛发丝" : "丝滑滑块 · 看修复对比"}
         tone={isEye ? "green" : "blue"}
         position="top-right"
         startFrame={6}

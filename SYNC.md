@@ -12,7 +12,7 @@
   - 最新旗舰示范源码：[`skills/editorial-video-studio/examples/Ep03MobileV4_140s.tsx`](./skills/editorial-video-studio/examples/Ep03MobileV4_140s.tsx)；
   - 全局防坑硬规已全部写入 `AGENTS.md` 与 `WORKFLOW.md`：全切片 `[FIRST]+[LAST]` 首尾帧审核、录屏多要点必用 `SplitStageZoomAside`、手机+电脑大字红线 + `390px` 缩略自检、真人页分拍换屏禁缩 `<600px` 模糊软件图、**同屏左右零复读铁律**。
 - **EP03《照片高清放大修复 · MiniMax H3 Image + 修复 LoRA》已定稿封存**：
-  - 唯一保留终版成片：`EP03_照片高清放大修复_大字让位分屏终版.mp4`（`1920×1080 / 30fps / 140.2s / BT.709 / 68.89 MB / -15.9 LUFS / -1.5 dBFS`），前期 5 份过程渲染已清理，原始素材完好无损。
+  - 唯一保留终版成片：`EP03_照片高清放大修复_丝滑双图终极版.mp4`（`1920×1080 / 30fps / 140.2s / BT.709 / 62.46 MB / -15.9 LUFS / -1.5 dBFS`），全片对比已升级为 `K22 ImageCompareSlider` 双原图亚像素丝滑滑块 + 无级推镜，零卡顿零黑条；前期过程渲染已全部清理，原始素材与双对比原图完好归档。
   - **状态：已全部就绪，可直接新开对话制作 EP04！**
 
 ---

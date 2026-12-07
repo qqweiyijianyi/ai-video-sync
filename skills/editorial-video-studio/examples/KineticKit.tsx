@@ -930,15 +930,23 @@ export const MobileAnchorCard: React.FC<{
 export const ImageCompareSlider: React.FC<{
   beforeSrc: string;
   afterSrc: string;
-  /** 滑块进度 keyframes：帧号数组与对应 0~100 百分比数组（表示左侧露出 after 或 before，默认左侧逐步露出 after） */
+  /** 滑块分割线 X 位置关键帧（0~100%）：默认 beforeSide="left"，分割线左侧为原图 before、右侧为精修 after */
   wipeFrames?: number[];
   wipeValues?: number[];
+  /** 原图放左侧还是右侧（默认 "left"：左原图 | 右精修，pct 从 85 扫到 8 即把精修全屏揭开） */
+  beforeSide?: "left" | "right";
+  /** 静图裁切位置（1:1 肖像进 16:9 推荐 "50% 48%" 居中锁定五官） */
+  objectPosition?: string;
+  /** 初始倍率（默认 1，特写镜头可直接设 2.75 起步） */
+  initialZoom?: number;
   /** 可选无级放大推镜（如从全脸丝滑推近到眼睛细节） */
   zoomStartFrame?: number;
   zoomEndFrame?: number;
   zoomScale?: number;
-  /** 放大锚点百分比，如 "52% 38%" 对准眼睛 */
+  /** 放大锚点百分比，如 "59% 47%" 对准眼睛 */
   zoomOrigin?: string;
+  /** 是否显示中间圆形 ⇄ 拖动把手 */
+  showHandle?: boolean;
   /** 可选左右角标（>=30px 手机可读） */
   leftTag?: string;
   rightTag?: string;
@@ -947,11 +955,15 @@ export const ImageCompareSlider: React.FC<{
   beforeSrc,
   afterSrc,
   wipeFrames = [8, 56],
-  wipeValues = [18, 86],
+  wipeValues = [84, 12],
+  beforeSide = "left",
+  objectPosition = "50% 48%",
+  initialZoom = 1,
   zoomStartFrame,
   zoomEndFrame,
-  zoomScale = 1,
-  zoomOrigin = "50% 45%",
+  zoomScale = initialZoom,
+  zoomOrigin = "50% 48%",
+  showHandle = true,
   leftTag,
   rightTag,
   style,
@@ -963,12 +975,15 @@ export const ImageCompareSlider: React.FC<{
   });
 
   const curZoom =
-    zoomStartFrame !== undefined && zoomEndFrame !== undefined && zoomScale > 1
-      ? interpolate(frame, [zoomStartFrame, zoomEndFrame], [1, zoomScale], {
+    zoomStartFrame !== undefined && zoomEndFrame !== undefined && zoomScale !== initialZoom
+      ? interpolate(frame, [zoomStartFrame, zoomEndFrame], [initialZoom, zoomScale], {
           ...CL,
           easing: Easing.inOut(Easing.cubic),
         })
-      : 1;
+      : initialZoom;
+
+  const leftSrc = beforeSide === "left" ? beforeSrc : afterSrc;
+  const rightSrc = beforeSide === "left" ? afterSrc : beforeSrc;
 
   return (
     <div
@@ -990,17 +1005,18 @@ export const ImageCompareSlider: React.FC<{
         }}
       >
         <Img
-          src={beforeSrc}
-          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+          src={rightSrc}
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition }}
         />
         <Img
-          src={afterSrc}
+          src={leftSrc}
           style={{
             position: "absolute",
             inset: 0,
             width: "100%",
             height: "100%",
             objectFit: "cover",
+            objectPosition,
             clipPath: `inset(0 ${100 - pct}% 0 0)`,
           }}
         />
@@ -1020,28 +1036,30 @@ export const ImageCompareSlider: React.FC<{
           pointerEvents: "none",
         }}
       >
-        <div
-          style={{
-            position: "absolute",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            width: 54,
-            height: 54,
-            borderRadius: "50%",
-            background: "rgba(255,255,255,0.96)",
-            boxShadow: "0 8px 24px rgba(15,23,42,0.38)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontFamily: NUM,
-            fontSize: 22,
-            fontWeight: 900,
-            color: "#0F172A",
-          }}
-        >
-          ⇄
-        </div>
+        {showHandle && (
+          <div
+            style={{
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
+              width: 54,
+              height: 54,
+              borderRadius: "50%",
+              background: "rgba(255,255,255,0.96)",
+              boxShadow: "0 8px 24px rgba(15,23,42,0.38)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontFamily: NUM,
+              fontSize: 22,
+              fontWeight: 900,
+              color: "#0F172A",
+            }}
+          >
+            ⇄
+          </div>
+        )}
       </div>
 
       {leftTag && (
