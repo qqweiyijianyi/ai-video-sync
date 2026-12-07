@@ -1,5 +1,5 @@
 import React from "react";
-import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { Easing, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 
 // ══════════════════════════════════════════════════════════════════════════════
 // KineticKit · 高动感交互与文字排版动效原语库（源自 30fps 逐帧拆解 K01–K21）
@@ -916,6 +916,171 @@ export const MobileAnchorCard: React.FC<{
               </div>
             );
           })}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/**
+ * K22：双原图丝滑前后对比滑块 + 可选无级放大推镜（ImageCompareSlider · 全局默认首选）
+ * - 彻底取代手拖软件对比滑块录屏（零手抖、零掉帧、无软件缩放黑条、精准卡口播）
+ * - 支持多段滑动关键帧（如先看全图扫一遍 -> 丝滑推进放大 2.8x 到眼睛/局部再扫一遍）
+ */
+export const ImageCompareSlider: React.FC<{
+  beforeSrc: string;
+  afterSrc: string;
+  /** 滑块进度 keyframes：帧号数组与对应 0~100 百分比数组（表示左侧露出 after 或 before，默认左侧逐步露出 after） */
+  wipeFrames?: number[];
+  wipeValues?: number[];
+  /** 可选无级放大推镜（如从全脸丝滑推近到眼睛细节） */
+  zoomStartFrame?: number;
+  zoomEndFrame?: number;
+  zoomScale?: number;
+  /** 放大锚点百分比，如 "52% 38%" 对准眼睛 */
+  zoomOrigin?: string;
+  /** 可选左右角标（>=30px 手机可读） */
+  leftTag?: string;
+  rightTag?: string;
+  style?: React.CSSProperties;
+}> = ({
+  beforeSrc,
+  afterSrc,
+  wipeFrames = [8, 56],
+  wipeValues = [18, 86],
+  zoomStartFrame,
+  zoomEndFrame,
+  zoomScale = 1,
+  zoomOrigin = "50% 45%",
+  leftTag,
+  rightTag,
+  style,
+}) => {
+  const frame = useCurrentFrame();
+  const pct = interpolate(frame, wipeFrames, wipeValues, {
+    ...CL,
+    easing: Easing.inOut(Easing.cubic),
+  });
+
+  const curZoom =
+    zoomStartFrame !== undefined && zoomEndFrame !== undefined && zoomScale > 1
+      ? interpolate(frame, [zoomStartFrame, zoomEndFrame], [1, zoomScale], {
+          ...CL,
+          easing: Easing.inOut(Easing.cubic),
+        })
+      : 1;
+
+  return (
+    <div
+      style={{
+        position: "relative",
+        width: "100%",
+        height: "100%",
+        overflow: "hidden",
+        background: "#0B1120",
+        ...style,
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          transform: `scale(${curZoom})`,
+          transformOrigin: zoomOrigin,
+        }}
+      >
+        <Img
+          src={beforeSrc}
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+        />
+        <Img
+          src={afterSrc}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            clipPath: `inset(0 ${100 - pct}% 0 0)`,
+          }}
+        />
+      </div>
+
+      {/* 高亮丝滑分割线 + 极简圆形手柄 */}
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          bottom: 0,
+          left: `${pct}%`,
+          width: 4,
+          marginLeft: -2,
+          background: "#FFFFFF",
+          boxShadow: "0 0 22px rgba(255,255,255,0.95), 0 0 8px rgba(15,23,42,0.55)",
+          pointerEvents: "none",
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            width: 54,
+            height: 54,
+            borderRadius: "50%",
+            background: "rgba(255,255,255,0.96)",
+            boxShadow: "0 8px 24px rgba(15,23,42,0.38)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontFamily: NUM,
+            fontSize: 22,
+            fontWeight: 900,
+            color: "#0F172A",
+          }}
+        >
+          ⇄
+        </div>
+      </div>
+
+      {leftTag && (
+        <div
+          style={{
+            position: "absolute",
+            left: 36,
+            top: 104,
+            background: "rgba(37,99,235,0.92)",
+            color: "#FFFFFF",
+            padding: "10px 24px",
+            borderRadius: 999,
+            fontFamily: FONT,
+            fontSize: 32,
+            fontWeight: 900,
+            boxShadow: "0 10px 28px rgba(0,0,0,0.32)",
+          }}
+        >
+          {leftTag}
+        </div>
+      )}
+      {rightTag && (
+        <div
+          style={{
+            position: "absolute",
+            right: 36,
+            top: 104,
+            background: "rgba(15,23,42,0.88)",
+            color: "#FFFFFF",
+            padding: "10px 24px",
+            borderRadius: 999,
+            border: "1.5px solid rgba(255,255,255,0.24)",
+            fontFamily: FONT,
+            fontSize: 32,
+            fontWeight: 900,
+            boxShadow: "0 10px 28px rgba(0,0,0,0.32)",
+          }}
+        >
+          {rightTag}
         </div>
       )}
     </div>

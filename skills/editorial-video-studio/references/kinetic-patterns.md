@@ -1,6 +1,6 @@
-# 高动感交互与文字排版动效公式库（K01 – K21）
+# 高动感交互与文字排版动效公式库（K01 – K22）
 
-本手册沉淀自对标爆款教学视频（30fps 全片逐帧拆解去重）与实战视觉升级的 **21 套高弹物理动效与排版积木**，专门解决普通 Remotion 动画“偏慢、偏平、缺弹性、遮挡界面、手机看不清”的问题。配套可直接导入的 React/Remotion 原语源码（含 `MOBILE_TYPE`、`SplitStageZoomAside`、`MobileAnchorCard`）见 [`../examples/KineticKit.tsx`](../examples/KineticKit.tsx)。
+本手册沉淀自对标爆款教学视频（30fps 全片逐帧拆解去重）与实战视觉升级的 **22 套高弹物理动效与排版积木**，专门解决普通 Remotion 动画“偏慢、偏平、缺弹性、遮挡界面、手机看不清、手拖滑块卡顿”的问题。配套可直接导入的 React/Remotion 原语源码（含 `MOBILE_TYPE`、`SplitStageZoomAside`、`MobileAnchorCard`、`ImageCompareSlider`）见 [`../examples/KineticKit.tsx`](../examples/KineticKit.tsx)。
 
 ---
 
@@ -61,6 +61,10 @@
   4. **拍 4（丝滑回弹复原）**：到达 `splitEndFrame`，右侧说明卡 4 帧干脆淡出，录屏平滑回弹 `1.00×` 居中，无缝衔接下一步高亮实操。
 
 > **配套全局手机大字组件 `MobileAnchorCard` 与常量 `MOBILE_TYPE`**：全屏实拍/特写镜头禁用角落 `16–20px` 小胶囊，一律收口为上半安全区（`top: 104`）单处 `MobileAnchorCard`（`38px` 主标 + 可选 `32px` 短亮点），底部 `160px` 严禁放任何角标。
+
+### `K22` 双原图丝滑前后对比滑块 + 无级推镜特写（`ImageCompareSlider` · 对比镜头首选）
+- **解决痛点**：在软件里手动拖鼠标录屏做前后对比，容易出现移动忽快忽慢、降帧卡顿、被迫慢放以及残留右下角缩放黑条（`239%/751%`）。
+- **运动 anatomy**：直接吃进 `before.png` 与 `after.png` 两张无损原图，通过 `clipPath: inset(0 ${100 - pct}% 0 0)` + `Easing.inOut(cubic)` 驱动高光白线与 `⇄` 圆形手柄；支持多段关键帧（先全图丝滑扫一遍 → `scale(1 → 2.8)` 推近到眼睛/局部锚点再扫一遍），帧帧丝滑、精准卡口播、零水印零穿帮。
 
 ---
 

@@ -15,7 +15,7 @@ description: >-
 ## 技能文件结构
 
 - **动效、缓动与全部 15 种转场公式**：[`references/transitions-and-motion.md`](./references/transitions-and-motion.md)
-- **高动感交互与文字排版 21 套公式库（K01–K21，含让位分屏）**：[`references/kinetic-patterns.md`](./references/kinetic-patterns.md)
+- **高动感交互与文字排版 22 套公式库（K01–K22，含让位分屏与双图丝滑对比滑块）**：[`references/kinetic-patterns.md`](./references/kinetic-patterns.md)
 - **布局几何、设计 Token、8 大组件与 10 类分镜原型**：[`references/components-and-layout.md`](./references/components-and-layout.md)
 - **素材目录契约清单与全帧内/防越界规格**：[`references/asset-manifest.md`](./references/asset-manifest.md)
 - **音频、BGM 情绪曲线、人声闪避与 16 处音效时刻表**：[`references/audio-and-sfx.md`](./references/audio-and-sfx.md)
@@ -28,7 +28,7 @@ description: >-
 - **完整定稿示范源码（经典基础版 1814 行）**：[`examples/Ep03Remake140s.tsx`](./examples/Ep03Remake140s.tsx)
 - **逐句实时交互示范源码（V3 互动版）**：[`examples/Ep03FreshV3_140s.tsx`](./examples/Ep03FreshV3_140s.tsx)
 - **手机+电脑双端大字 & K21 让位分屏最新旗舰示范源码（V4 推荐主参考）**：[`examples/Ep03MobileV4_140s.tsx`](./examples/Ep03MobileV4_140s.tsx)
-- **可复用高弹动效与手机大字引擎组件库（含 `MOBILE_TYPE` / `SplitStageZoomAside` / `MobileAnchorCard`）**：[`examples/KineticKit.tsx`](./examples/KineticKit.tsx)
+- **可复用高弹动效与手机大字引擎组件库（含 `MOBILE_TYPE` / `SplitStageZoomAside` / `MobileAnchorCard` / `ImageCompareSlider`）**：[`examples/KineticKit.tsx`](./examples/KineticKit.tsx)
 - **配套字幕数据样例（`Ep03CaptionCue` / `EP03_FULL_CAPTIONS`）**：[`examples/data/ep03FullCaptions.ts`](./examples/data/ep03FullCaptions.ts)
 - **可独立跑通的 Remotion 最小工程配置（`package.json` / `remotion.config.ts` / `tsconfig.json` / `src/index.ts` / `src/Root.tsx`）**：[`examples/starter/`](./examples/starter/)
 
@@ -47,6 +47,7 @@ description: >-
 9. **录屏多要点解说一律「大屏框选 → 让位分屏 → 回弹复原」（`K21`）**：在录屏上展开 ≥2 条解释要点时，**严禁把说明卡盖在录屏正中间遮挡软件画面**。必须直接使用 `KineticKit.tsx` 中的 `SplitStageZoomAside`：先全幅清晰框选目标行/按钮 → 整块录屏带高亮框丝滑缩至 `~58%` 靠左让位 → 右侧纯净冰白舞台按口播逐条弹出 `34px–38px` 超大号深色粗体说明卡 → 讲完丝滑回弹大屏接下一步操作。
 10. **手机 + 电脑双端可读性字号与安全区硬红线（`MOBILE_TYPE`）**：横屏 `1920×1080` 在手机竖屏会被缩小约 5 倍，**彻底淘汰 `16–20px` 散落角落小胶囊**！所有需观众看懂的中文浮标/状态牌/要点字一律 **`≥ 32px–44px` 粗体**（硬下限 `30px`），底部口播主字幕统一 **`44px` 特粗抬至 `bottom: 48`**；底部 **`160px` 内除主字幕外禁放任何角标**（避开播放器进度条与抖音底部文案）；同一全屏镜头最多只保留 **1 处 `MobileAnchorCard` 大字收口块**。
 11. **真人出镜页「分拍换屏禁堆字墙、禁缩软件整屏截图、同屏左右零复读」**：真人全屏口播页严禁在一侧一口气堆叠 5–8 行小字与胶囊，必须按口播分拍替换，**同一时刻每侧最多 2–3 个超大号核心元素**；严禁把带细小文字的软件整屏截图缩成 `<600px` 小卡片挂在人物旁边；**严禁左右两侧用不同组件复读同一个词或同一件事**（例如左侧已放 `文生图 ⇄ 改图修复` 滑块，右侧绝不能再写一遍 `01 文生图 / 02 改图修复`）——双栏必须严格分工（**左结论/开关 + 右实图样本/不同维度数据**），信息量少时直接**单侧留白**，绝不为凑对称硬塞重复字卡。
+12. **前后对比优先双原图代码驱动滑块（`K22 ImageCompareSlider`），杜绝手拖滑块录屏卡顿**：凡涉及“修复前后 / 改图前后 / 画质增强”对比镜头，开拍前直接请用户提供 **前/后两张高清原图（`before.png` + `after.png`）**，在 Remotion 中用 `ImageCompareSlider` 跑数学缓动滑线与无级放大推镜（如推近眼睛/发丝），彻底消灭手拖录屏卡顿、慢放掉帧与右下角 `239%/751%` 缩放黑条。
 
 ---
 
