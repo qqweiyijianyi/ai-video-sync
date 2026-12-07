@@ -9,7 +9,7 @@
 | 风格编号与包名 | 所在目录 | 状态 | 说明与打包归档 |
 | :--- | :--- | :-: | :--- |
 | **Style 01 · `icewhite-tech-studio-v1.0`（冰白科技编辑风）** | [`skills/editorial-video-studio/`](./skills/editorial-video-studio/SKILL.md) | **已定型冻结** | 24 文件完整定型版（含文案、K01–K22、让位分屏、双图丝滑滑块、手机大字、双平台科技封面）；独立归档包：[`releases/icewhite-tech-studio-v1.0.zip`](./releases/icewhite-tech-studio-v1.0.zip)（Git Tag `icewhite-tech-studio-v1.0`）。**严禁为做新画风修改本包！** |
-| **Style 02 · `style-02-obsidian-vibe-v2.0`（一镜到底无限画布 × 14mm 鱼眼视觉散文）** | [`skills/style-02-obsidian-vibe/`](./skills/style-02-obsidian-vibe/SKILL.md) | **v2.0 实测就绪** | 王炸 `3:4` 竖屏（`1080×1440`，亦兼容 `16:9`）：含前 4s 极暗→极白 3D 物理反差开场、`5200×3400` 暗黑 6 节点真·一镜到底连续 3D 摄像机、RK4 混沌双摆物理引擎、1.25× 过采样 FFmpeg 14mm 正桶形鱼眼+边缘色散+径向柔化一键脚本（`apply_fisheye_rig.ps1`）与无畸变透明字幕叠层；独立归档包：[`releases/style-02-obsidian-vibe-v2.0.zip`](./releases/style-02-obsidian-vibe-v2.0.zip)（Git Tag `style-02-obsidian-vibe-v2.0`），与 Style 01 彻底隔离 |
+| **Style 02 · `style-02-obsidian-vibe-v2.1`（一镜到底无限画布 × 14mm 鱼眼视觉散文 & 实操）** | [`skills/style-02-obsidian-vibe/`](./skills/style-02-obsidian-vibe/SKILL.md) | **v2.1 实测就绪** | 王炸 `3:4` 竖屏（`1080×1440`，亦兼容 `16:9`）：含前 4s 极暗→极白反差开场、`5400×3400` 真·一镜到底连续 3D 摄像机、**1:1 像素 OCR 零歪框 + `2.5×` 贴脸真放大 + 原片 `01:20` 暗黑巨字节点卡 + 原声动态声波**、RK4 混沌双摆、一键 14mm 鱼眼脚本（`apply_fisheye_rig.ps1` 支持标准/实操 `-LightFisheye` 双档）；独立归档包：[`releases/style-02-obsidian-vibe-v2.1.zip`](./releases/style-02-obsidian-vibe-v2.1.zip)（Git Tag `style-02-obsidian-vibe-v2.1`），与 Style 01 彻底隔离 |
 | **通用配套 · H3 对口型提示词技能** | [`skills/h3-cinematic-prompt/`](./skills/h3-cinematic-prompt/SKILL.md) | 稳定通用 | 音频 → 5 秒首尾衔接对口型提示词 TXT（所有画风共用） |
 | **Style 03+ · 后续新视频画面风格** | `skills/style-03-<新风格名>/` | 按需新建 | 以后要做新的视频画面风格，一律在 `skills/` 下**新建独立文件夹**，绝不改动 Style 01 / 02 |
 

@@ -1,31 +1,28 @@
 ---
 name: style-02-obsidian-vibe
 description: >-
-  Style 02 v2.0 standalone Remotion video creation skill: True One-Shot Infinite Node
-  Canvas + 14mm Optical Fisheye Lens Rig & Cinematic Visual Essay aesthetic (gold-standard
-  3:4 vertical 1080x1440 / optional 16:9 1920x1080, 30fps, inspired by "浙大猫学长 · Vibe知识大赏").
+  Style 02 v2.1 standalone Remotion video creation skill: True One-Shot Infinite Node
+  Canvas + 14mm Optical Fisheye Lens Rig (standard k1=0.38 & tutorial -LightFisheye k1=0.28),
+  1:1 pixel OCR-calibrated 2.5x macro zoom-ins, native 01:20 dark giant-text node cards,
+  and Cinematic Visual Essay aesthetic (gold-standard 3:4 vertical 1080x1440 / optional 16:9).
   Use whenever the user asks for "风格2" / "用风格2剪辑" / "暗调电影风" / "无限画布一镜到底" /
-  "鱼眼风格" / "浙大猫风格" / "深度科普视觉散文". Features tactile 3D dark-to-white opening hooks,
-  a single continuous 3D camera flying across a giant 5200x3400 connected dark node workspace
-  (ZERO PPT hard cuts), deterministic RK4 chaotic double pendulum physics, 1.25x oversampled
-  FFmpeg positive-barrel 14mm fisheye + subtle RGB edge chromatic aberration + radial f/1.4
-  edge bokeh + unwarped ProRes 4444 alpha subtitle overlay, and poetic Songti endings.
-  Strictly isolated from frozen Style 01 (editorial-video-studio / icewhite-tech-studio-v1.0).
+  "鱼眼风格" / "浙大猫风格" / "深度科普视觉散文". Strictly isolated from frozen Style 01.
 ---
 
-# 风格 02 v2.0｜真·一镜到底无限画布 × 14mm 鱼眼电影视觉散文（`style-02-obsidian-vibe`）
+# 风格 02 v2.1｜真·一镜到底无限画布 × 14mm 鱼眼电影视觉散文（`style-02-obsidian-vibe`）
 
-> **【严格隔离声明】**：本技能为独立画风 **Style 02（`v2.0`）**，与已定型冻结的 **Style 01（`skills/editorial-video-studio/` / `icewhite-tech-studio-v1.0` 冰白科技编辑风）** 彻底隔离、互不修改。  
-> - **何时用 Style 01**：高效率手把手软件实操教程、冰白清爽工作台、手机秒看清大字操作步骤；  
-> - **何时用 Style 02（本包 v2.0）**：深度科普、爆款拆解、方法论叙事、AI 审美大赏、极具视觉冲击的 **「前 4 秒物理反差开场 + 后半程真·一镜到底无限节点画布 + 14mm 光学鱼眼镜头」**（**默认王炸画幅：`3:4` 竖屏 `1080×1440`**，亦支持 B 站 `16:9` 横屏）。
+> **【严格隔离声明】**：本技能为独立画风 **Style 02（`v2.1`）**，与已定型冻结的 **Style 01（`skills/editorial-video-studio/` / `icewhite-tech-studio-v1.0` 冰白科技编辑风）** 彻底隔离、互不修改。  
+> - **何时用 Style 01**：传统 16:9 横屏冰白清爽工作台教学；  
+> - **何时用 Style 02（本包 v2.1）**：深度科普、方法论拆解、**以及带真实网页/软件截图的高级感 3:4 竖屏教程**——采用 **「前 4s 极暗→极白反差开场 + 真·一镜到底无限节点画布 + OCR 2.5× 贴脸真放大 + 原片 01:20 暗黑巨字节点卡 + 14mm 光学鱼眼（纯视觉散文 `k1=+0.38` / 实操教程 `-LightFisheye` `k1=+0.28`）」**。
 
 ---
 
-## 技能文件结构（v2.0 完整配置）
+## 技能文件结构（v2.1 完整配置）
 
-- **【v2.0 核心】真·一镜到底摄像机、RK4 物理双摆与 14mm 光学鱼眼管线手册**：[`references/oneshot-camera-and-fisheye-rig.md`](./references/oneshot-camera-and-fisheye-rig.md)
-- **【v2.0 一键脚本】14mm 正桶形鱼眼 + 边缘色散 + 径向柔化 + 无畸变 HUD 叠层封装**：[`scripts/apply_fisheye_rig.ps1`](./scripts/apply_fisheye_rig.ps1)
-- **【v2.0 主旗舰示范源码】实渲验图满分通过（前 4s 实体反转 + 后 11s 6 节点一镜到底 + RK4 双摆）**：[`examples/Style02OneShotFisheyeV2.tsx`](./examples/Style02OneShotFisheyeV2.tsx)
+- **【v2.1 核心】真·一镜到底摄像机、OCR 2.5× 贴脸放大、01:20 暗黑大字节点与 14mm 鱼眼手册**：[`references/oneshot-camera-and-fisheye-rig.md`](./references/oneshot-camera-and-fisheye-rig.md)
+- **【v2.1 一键脚本】14mm 正桶形鱼眼（含 `-LightFisheye` 实操档与 `setsar=1` 加固）+ 边缘色散 + HUD 叠层**：[`scripts/apply_fisheye_rig.ps1`](./scripts/apply_fisheye_rig.ps1)
+- **【v2.1 实操教程旗舰源码】Seed TTS 3.0 实景示范（1:1 像素 OCR 零歪框 + 2.5× 真放大 + 01:20 暗黑大字卡 + 原声声波）**：[`examples/SeedTtsOneShotPreview18s.tsx`](./examples/SeedTtsOneShotPreview18s.tsx)
+- **【v2.0 视觉散文旗舰源码】前 4s 实体反转 + 6 节点一镜到底 + RK4 混沌双摆**：[`examples/Style02OneShotFisheyeV2.tsx`](./examples/Style02OneShotFisheyeV2.tsx)
 - **全片 30fps 逐帧拆解 16 套动效公式库（`V01–V16`）**：[`references/vibe-motion-patterns.md`](./references/vibe-motion-patterns.md)
 - **深炭黑视觉系统、Rim Light、3D 镜头透视与双字体排版体系**：[`references/visual-system-and-typography.md`](./references/visual-system-and-typography.md)
 - **基础暗调电影组件引擎（`ObsidianVibeKit.tsx`）**：[`examples/ObsidianVibeKit.tsx`](./examples/ObsidianVibeKit.tsx)
@@ -44,7 +41,11 @@ description: >-
 4. **前 4–10 秒必做极强物理反差开场**：用 3D 手机速刷/翻转 → 极暗瞬间切极白苹果风卡片 → 物理抽字/视觉双关（如 `emotion - e = motion / 动效`）→ 3D 掀飞卡片配重低音 Sub-Drop 直接坠入暗夜鱼眼工作台，避免一上来就慢吞吞平铺。
 5. **情绪曲线驱动全片结构（五拍黄金公式）**：所有分镜按 **`建立秩序 → 打破预期 → 悬念张力 → 失控释放 → 认知闭合`** 编排，绝不做说明书流水账。
 6. **深炭黑微颗粒画布 + 克制单点高光**：主底色固定 `#050608 ~ #13151B`，节点间用发光虚线贝塞尔线串联；单镜头只选 **1 个核心情绪高光色**（暖琥珀金 `#FBBF24` / 青绿荧光 `#2DD4BF` / 冰蓝 `#38BDF8` / 警示绯红 `#E11D48`）。
-7. **长文一律 3D 陡角俯冲贴地扫读 + 实时荧光划亮**：展示提示词或脚本拆解时，镜头给 `rotX: 15°~18°, rotY: -8°~-11°` 沿长文自上而下匀速飞行，同步划亮青绿/琥珀关键词，配合 14mm 鱼眼弧度立刻拉满电影感。
+7. **【v2.1 实操教学零歪框与真放大铁律】**：
+   - 嵌真实网页/软件截图时**严禁 `objectFit: "cover"` 裁切变形与盲猜坐标**，一律按原图 1:1 像素挂载并用 `rapidocr-vision` 实测 `px` 坐标画框；
+   - 讲到具体按钮/输入框/下拉选项时，镜头必须真实 **`2.4×–2.6×` 贴脸放大**到该目标（而非缩成全屏小字）；
+   - 展示 AI 输出文案/提示词时，严禁放模糊白底整页聊天截图再底下叠重复条，一律改用原片 `01:20` 同款 **暗黑巨字节点卡（`NativeDarkTextNode`：顶栏悬浮工具条 + 左右 `+` 端口 + `42px` 白字荧光扫亮）**；
+   - 实操教程统一启用 `apply_fisheye_rig.ps1 -LightFisheye`（`k1=+0.28`，中心 68% 零模糊），且**全量渲染前必先 `remotion still` 预检 4 张 OCR 定位帧**确认零歪框、零敏感区域。
 8. **高潮必做“大拉远星图 / 矢量原理 → 晨雾白闪升维 → 纯黑极简发问”**：支持用用户提供的 AI 写实短片（Google Flow / H3 / ComfyUI）或 6 节点大拉远星图，经 12 帧 `WireframeFlashReveal` 暖白闪切 + 音频瞬间呼吸断音，溶入纯黑极简宋体/无衬线发问收尾。
 9. **复用工程底盘零卡死**：音频响度规范 `-16 ~ -14 LUFS / True Peak <= -1.5 dBFS`、BT.709 封装、Whisper 逐字打轴；交付前必跑 `tsc --noEmit` + 全片 12 帧总览网格 + 关键高清单帧肉眼核验（确认正桶形鱼眼无黑角、大远景节点无黑洞、白卡首帧立现、字幕锐利无畸变）。
 
