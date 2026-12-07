@@ -4,16 +4,16 @@
 
 ---
 
-## 1. 当前最新定型（2026-12-07 仓库全面重构与单一真源收口）
+## 1. 当前最新定型（2026-12-07 V4 旗舰标准收口 · 新对话开箱即用）
 
-- **旧规则与旧模板已全部清空**：原有 6 份重叠剪辑文档与 4 套旧模板已从本仓库移除，正式切换为精简、零冲突的 **v2 6 步制作流水线**（详见 [`WORKFLOW.md`](./WORKFLOW.md)）与可复用技能包 [`skills/editorial-video-studio/`](./skills/editorial-video-studio/SKILL.md)。
-- **核心工具链与单一真源就绪**：
-  - 全链路可复用技能包 [`skills/editorial-video-studio/SKILL.md`](./skills/editorial-video-studio/SKILL.md) 已同步挂载至本地工作区 `.agents/skills/editorial-video-studio/`，内置 5 份参考规范、5 个自动化脚本（素材预处理 / 字幕生成 / RapidOCR MCP / 四层混音 / 质检网格）、最小可运行 Remotion 启动脚手架与示例数据；
-  - 本地零费用 **RapidOCR 坐标定位 MCP**（[`skills/editorial-video-studio/scripts/rapidocr_mcp_server.py`](./skills/editorial-video-studio/scripts/rapidocr_mcp_server.py)）已注册到本机 `~/.gemini/config/mcp_config.json`，后续所有录屏标注均由 OCR 实测坐标，不再肉眼估算；
-  - 标杆示范工程：[`skills/editorial-video-studio/examples/Ep03Remake140s.tsx`](./skills/editorial-video-studio/examples/Ep03Remake140s.tsx)（冰白编辑风、16:9 无裁切悬浮屏 `1472×828`、荧光扫光/细线聚光/点击波纹、全 11 路 `<Clip>` 末帧防超时、12+ 种不重复转场、左下角 `196px` 1:1 唇音同步圆框）。
-- **EP03《照片高清放大修复 · MiniMax H3 Image + 修复 LoRA》已定稿交付**：
-  - 成品规格：1920×1080 / 30fps / 2分20秒 / BT.709 / `65.61 MB`；
-  - 经 50 帧预览挑刺 + 18 帧终版复检（含真人旁节点卡局部放大核验），全片标注零偏移。
+- **全套调试规则与组件已全局固化（单一真源）**：
+  - 主剪辑技能包 [`skills/editorial-video-studio/SKILL.md`](./skills/editorial-video-studio/SKILL.md) 已同步至本地工作区 `.agents/skills/editorial-video-studio/`（22 文件 100% 字节一致），内置 **6 份参考规范**（含 `K01–K21` 高弹动效公式库、11 条全局铁律、12 大避坑指南）、**5 个自动化脚本**（已修复 `mcp 2.x` 兼容的 `rapidocr_mcp_server.py` / `prep_media_clips.py` / `build_captions.py` / `build_audio_mix.py` / `make_qc_grid.py`）与 Remotion 最小脚手架；
+  - 通用动效与手机大字引擎 [`skills/editorial-video-studio/examples/KineticKit.tsx`](./skills/editorial-video-studio/examples/KineticKit.tsx)（同步至 `remotion-app/src/components/KineticKit.tsx`）内置即插即用原语：`MOBILE_TYPE`（主字幕 `44px` / 可读中文 `≥32px` / 底部 `160px` 禁区）、`SplitStageZoomAside`（`K21` 框选 → 缩至 58% 靠左 → 右侧冰白大字 → 回弹）、`MobileAnchorCard`、`StampSlam`、`LiquidChapterBanner`、`RedCrossSlash`、`TranslateStrikeCard`、`ParabolicFlyTile`、`DualTogglePill`、`CountRoll`；
+  - 最新旗舰示范源码：[`skills/editorial-video-studio/examples/Ep03MobileV4_140s.tsx`](./skills/editorial-video-studio/examples/Ep03MobileV4_140s.tsx)；
+  - 全局防坑硬规已全部写入 `AGENTS.md` 与 `WORKFLOW.md`：全切片 `[FIRST]+[LAST]` 首尾帧审核、录屏多要点必用 `SplitStageZoomAside`、手机+电脑大字红线 + `390px` 缩略自检、真人页分拍换屏禁缩 `<600px` 模糊软件图、**同屏左右零复读铁律**。
+- **EP03《照片高清放大修复 · MiniMax H3 Image + 修复 LoRA》已定稿封存**：
+  - 唯一保留终版成片：`EP03_照片高清放大修复_大字让位分屏终版.mp4`（`1920×1080 / 30fps / 140.2s / BT.709 / 68.89 MB / -15.9 LUFS / -1.5 dBFS`），前期 5 份过程渲染已清理，原始素材完好无损。
+  - **状态：已全部就绪，可直接新开对话制作 EP04！**
 
 ---
 

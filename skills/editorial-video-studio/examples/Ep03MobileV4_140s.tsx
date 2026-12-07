@@ -1082,6 +1082,7 @@ const ScenePresenter: React.FC = () => {
           </div>
         )}
 
+        {/* 注意（同屏左右零复读铁律）：新期参考本段时，若左侧已放 DualTogglePill 滑块，右侧应放对应的高清实图成果预览或直接单侧留白，避免与左侧滑块重复出现相同标题词 */}
         {inBeat3 && (
           <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
             <div

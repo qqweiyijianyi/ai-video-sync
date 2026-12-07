@@ -8,14 +8,16 @@
 
 | 文件 | 用途 |
 | :--- | :--- |
-| [`skills/editorial-video-studio/`](./skills/editorial-video-studio/SKILL.md) | **标准可复用剪辑技能包（单一真源，推荐直接加载）**：含 `SKILL.md`、5 份拆解参考文档（15 种转场/8 大组件/音频与 16 处音效/素材清单/质检避坑）、5 个自动化脚本、最小可运行 Remotion 启动脚手架与示范源码 |
+| [`skills/editorial-video-studio/`](./skills/editorial-video-studio/SKILL.md) | **标准可复用剪辑技能包（单一真源，推荐直接加载）**：含 `SKILL.md`（11 条全局铁律）、6 份拆解参考文档（15 种转场 / K01–K21 高弹动效与让位分屏 / 组件布局与手机大字红线 / 音频与 16 处音效 / 素材清单 / 12 大避坑与质检）、5 个自动化脚本、最小可运行 Remotion 脚手架与示范源码 |
 | [`TEMPLATE_PLAYBOOK.md`](./TEMPLATE_PLAYBOOK.md) | **图 1 之后完整分步拆解与迭代手册**：从冷启动勘察、代码架构、踩坑修复到 3 轮审美进化与后续迭代改造速查表 |
 | [`WORKFLOW.md`](./WORKFLOW.md) | **核心制作流水线精简版**：6 步端到端剪辑流程、审美底线与 RapidOCR MCP 配置指南 |
 | [`VOICE_HABITS.md`](./VOICE_HABITS.md) | 个人课程口播语感与说话习惯标准（写稿唯一真源） |
 | [`SYNC.md`](./SYNC.md) | 云端 Gemini 与本地 Antigravity 协同黑板 |
 | [`EPISODE_LOG.md`](./EPISODE_LOG.md) | 跨期制作台账与避坑记录 |
 | [`skills/editorial-video-studio/scripts/rapidocr_mcp_server.py`](./skills/editorial-video-studio/scripts/rapidocr_mcp_server.py) | 本地零付费 API 的 RapidOCR UI 坐标测绘与框选自动校验 MCP 服务（单一真源） |
-| [`skills/editorial-video-studio/examples/Ep03Remake140s.tsx`](./skills/editorial-video-studio/examples/Ep03Remake140s.tsx) | EP03 冰白编辑风完整 140s 示范工程（全 `<Clip>` 尾帧加固版，Remotion + TypeScript） |
+| [`skills/editorial-video-studio/examples/Ep03MobileV4_140s.tsx`](./skills/editorial-video-studio/examples/Ep03MobileV4_140s.tsx) | **最新 V4 旗舰示范工程（推荐主参考）**：手机+电脑大字排版（`MOBILE_TYPE`）、`K21 SplitStageZoomAside` 录屏让位分屏、真人分拍换屏、全 `<Clip>` 尾帧加固与逐句实时互动 |
+| [`skills/editorial-video-studio/examples/KineticKit.tsx`](./skills/editorial-video-studio/examples/KineticKit.tsx) | **可复用高弹动效与手机大字引擎**：导出 `MOBILE_TYPE`、`SplitStageZoomAside`、`MobileAnchorCard`、`StampSlam`、`LiquidChapterBanner`、`RedCrossSlash`、`TranslateStrikeCard`、`ParabolicFlyTile`、`DualTogglePill`、`CountRoll` |
+| [`skills/editorial-video-studio/examples/Ep03Remake140s.tsx`](./skills/editorial-video-studio/examples/Ep03Remake140s.tsx) | EP03 冰白编辑风经典基础示范工程（Remotion + TypeScript） |
 | [`skills/editorial-video-studio/examples/starter/`](./skills/editorial-video-studio/examples/starter/package.json) | 最小可运行 Remotion 启动脚手架（`package.json` / `remotion.config.ts` / `tsconfig.json` / `src/Root.tsx`） |
 
 ---
