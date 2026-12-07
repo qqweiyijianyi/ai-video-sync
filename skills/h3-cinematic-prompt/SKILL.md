@@ -7,8 +7,10 @@ description: >-
   synchronized soundscapes). Use this skill whenever the user wants to write H3 video prompts,
   design 10-second action/sci-fi/realistic shots, chain multiple clips via extracted last frames,
   fix H3 generation flaws (opening frame-skip, attribute bleeding like unintended tails/glows,
-  accidental cuts, static standoffs), or build a continuous short film with H3—even if they just
-  say "帮我写下一段视频提示词", "怎么写运镜", "镜头跳帧了怎么改", or send reference images/last frames.
+  accidental cuts, static standoffs), or build a continuous short film / 5-second lip-sync
+  talking-head prompt TXT from narration audio with H3—even if they just say "写提示词",
+  "写对口型提示词", "音频来了", "帮我写下一段视频提示词", "怎么写运镜", "镜头跳帧了怎么改",
+  or send audio/reference images/last frames.
   Do not use for still-image Midjourney/Flux prompts or unrelated text copywriting.
 ---
 

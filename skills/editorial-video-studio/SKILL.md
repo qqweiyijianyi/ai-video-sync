@@ -2,10 +2,10 @@
 name: editorial-video-studio
 description: >-
   End-to-end Remotion video editing skill for talking-head + screen-recording tech tutorials
-  and AI workflow showcases (ice-white 3D editorial aesthetic). Use whenever editing a new
-  episode from raw audio/screen/presenter tracks, designing non-repeating transitions,
-  measuring exact UI highlight coordinates via RapidOCR, rendering previews with visual QC,
-  or iterating on the Ep03Remake140s studio template.
+  and AI workflow showcases (V5 mobile-readable ice-white 3D editorial aesthetic with K01-K22
+  KineticKit, SplitStageZoomAside, and ImageCompareSlider). Activate immediately when the user
+  says "开始剪辑" / "剪辑视频" / "按技能剪辑", edits a new episode from raw audio/screen/presenter
+  tracks + before/after compare images, measures UI coordinates via RapidOCR, or renders with QC.
 ---
 
 # 冰白编辑风视频剪辑技能（editorial-video-studio）
