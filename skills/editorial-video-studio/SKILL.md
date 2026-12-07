@@ -29,6 +29,7 @@ description: >-
 - **逐句实时交互示范源码（V3 互动版）**：[`examples/Ep03FreshV3_140s.tsx`](./examples/Ep03FreshV3_140s.tsx)
 - **手机+电脑双端大字 & K21 让位分屏最新旗舰示范源码（V4 推荐主参考）**：[`examples/Ep03MobileV4_140s.tsx`](./examples/Ep03MobileV4_140s.tsx)
 - **可复用高弹动效与手机大字引擎组件库（含 `MOBILE_TYPE` / `SplitStageZoomAside` / `MobileAnchorCard` / `ImageCompareSlider`）**：[`examples/KineticKit.tsx`](./examples/KineticKit.tsx)
+- **三段留白科技风封面组件（抖音/小红书 3:4 与 B站 16:9，暗调/冰白双皮肤）**：[`examples/TechCoverTemplates.tsx`](./examples/TechCoverTemplates.tsx)
 - **配套字幕数据样例（`Ep03CaptionCue` / `EP03_FULL_CAPTIONS`）**：[`examples/data/ep03FullCaptions.ts`](./examples/data/ep03FullCaptions.ts)
 - **可独立跑通的 Remotion 最小工程配置（`package.json` / `remotion.config.ts` / `tsconfig.json` / `src/index.ts` / `src/Root.tsx`）**：[`examples/starter/`](./examples/starter/)
 
