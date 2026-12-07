@@ -6,6 +6,8 @@
 
 ## 1. 当前最新定型（2026-12-07 V4 旗舰标准收口 · 新对话开箱即用）
 
+- **Style 02 全新独立画风入库（`style-02-obsidian-vibe` · 暗调无限画布 × 电影视觉散文）**：
+  - 独立目录 [`skills/style-02-obsidian-vibe/`](./skills/style-02-obsidian-vibe/SKILL.md)（零触碰 Style 01）：含 30fps 逐帧拆解 `V01–V16` 公式手册、深炭黑与宋体双字体规范、可复用 `ObsidianVibeKit.tsx` 动效引擎与 3:4 竖屏 `Style02Showcase15s.tsx` 示范工程（已实渲 6 帧验图通过，Git Tag `style-02-obsidian-vibe-v1.0`）。
 - **Style 01 正式命名打包冻结（`icewhite-tech-studio-v1.0` · 冰白科技编辑风）**：
   - 独立压缩归档包已生成并上传仓库：[`releases/icewhite-tech-studio-v1.0.zip`](./releases/icewhite-tech-studio-v1.0.zip)（同时打上只读 Git Tag `icewhite-tech-studio-v1.0`）；
   - **多画风隔离铁律生效**：`skills/editorial-video-studio/` 作为风格 01 稳定定型包已冻结，**以后要做新的视频画面风格一律在 `skills/` 下新建独立文件夹（如 `skills/style-02-<新风格>/`）**，绝不覆盖或修改本包！
