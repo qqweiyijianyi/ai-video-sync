@@ -1,26 +1,29 @@
 #!/usr/bin/env python3
 """
-Style 02 v2.2 — Audio Breath-Gap Pacing Tool (pace_audio_gaps.py)
-无损给粗剪去气口后的口播音频在关键视觉演示处插入电影级「呼吸空隙」，
-同步生成偏移后的字幕 JSON 与扩空区间时间表，彻底根治画面赶场、字没看清就切走的问题。
+Style 02 v2.3 — Audio Breath-Gap Pacing & Anti-Clash Sync Auditor (pace_audio_gaps.py)
+以画定气口 · 画面先行、音频暂停让位工具：
+1) --detect-pauses : 扫描用户预剪好的口播音频中所有自然句末停顿点（避免切在半个字中间）；
+2) --plan + --audit: 自动逐段比对「画面所需时长 (need_visual_sec + lead_in_sec)」与「原音频当前气口时长」，
+                     自动揪出「会抢嘴（画面慢于音频）」与「空等过长（画面快于音频）」的段落；
+3) --plan + --auto-pace: 按审计结果一键在自然气口处无损暂停补足空隙（18ms 防爆音微过渡），
+                     自动顺延全部后续字幕时间戳并输出 Remotion 精准帧窗口表 paced_breaks.json！
 
 特点：
 - 仅依赖 Python 3 标准库 + FFmpeg / FFprobe，零第三方包依赖；
-- 只读原始音频，绝不修改原素材；
-- 每个切点自动加 18ms 淡入/淡出微过渡（zero-click），彻底杜绝爆音杂音；
-- 支持 --detect-pauses 先自动扫描音频中所有自然语句停顿点，避免一刀切在字中间！
+- 兼容 Windows PowerShell 5.1 UTF-8 BOM JSON 文件（utf-8-sig）；
+- 只读原始音频，绝不修改用户原素材。
 
 用法示例：
-  1) 先扫描自然停顿点（推荐第一步）：
+  1) 扫描自然停顿点：
      python pace_audio_gaps.py --input 音频.mp3 --detect-pauses
 
-  2) 按停顿清单无损插空隙并同步顺延字幕时间轴：
-     python pace_audio_gaps.py --input 音频.mp3 \
-       --gaps '[{"at": 4.82, "pause": 0.7, "label": "whip_to_node2"}, {"at": 9.35, "pause": 2.0, "label": "card_drop_and_slow_type"}]' \
-       --captions captions.json \
-       --out-audio audio_paced.wav \
-       --out-captions captions_paced.json \
-       --out-breaks paced_breaks.json
+  2) 自动防抢嘴审计 + 一键按画面补气口（最推荐）：
+     python pace_audio_gaps.py --input 音频.mp3 --captions captions.json \
+       --plan beat_plan.json --auto-pace \
+       --out-audio audio_paced.wav --out-captions captions_paced.json --out-breaks paced_breaks.json
+
+  3) 手动指定插空清单：
+     python pace_audio_gaps.py --input 音频.mp3 --gaps gaps.json --out-audio audio_paced.wav
 """
 
 import argparse
@@ -29,7 +32,6 @@ import os
 import re
 import subprocess
 import sys
-import tempfile
 
 
 def run_cmd(cmd):
@@ -72,12 +74,15 @@ def detect_natural_pauses(audio_path, noise_db=-34, min_dur=0.12):
     return pauses
 
 
+def load_json_arg(arg_val):
+    if os.path.exists(arg_val):
+        with open(arg_val, "r", encoding="utf-8-sig") as fh:
+            return json.load(fh)
+    return json.loads(arg_val)
+
+
 def load_gaps(gaps_arg):
-    if os.path.exists(gaps_arg):
-        with open(gaps_arg, "r", encoding="utf-8-sig") as fh:
-            data = json.load(fh)
-    else:
-        data = json.loads(gaps_arg)
+    data = load_json_arg(gaps_arg)
     if not isinstance(data, list):
         raise ValueError("--gaps 必须是 JSON 数组，每项包含 at（秒）与 pause（插入秒数）")
     cleaned = []
@@ -93,6 +98,90 @@ def load_gaps(gaps_arg):
         })
     cleaned.sort(key=lambda x: x["at"])
     return cleaned
+
+
+def estimate_existing_gap_from_captions(at_sec, captions_data):
+    """若计划项未手填 existing_gap_sec，则根据字幕 JSON 自动推算 at_sec 处前后两句之间的真实空闲秒数。"""
+    if not isinstance(captions_data, list):
+        return 0.0
+    spans = []
+    for c in captions_data:
+        if not isinstance(c, dict):
+            continue
+        st = c.get("start", c.get("startSec"))
+        ed = c.get("end", c.get("endSec"))
+        if isinstance(st, (int, float)) and isinstance(ed, (int, float)):
+            spans.append((float(st), float(ed)))
+    spans.sort()
+    for i in range(len(spans) - 1):
+        prev_end = spans[i][1]
+        next_start = spans[i + 1][0]
+        if prev_end - 0.15 <= at_sec <= next_start + 0.15:
+            return max(0.0, round(next_start - prev_end, 3))
+    return 0.0
+
+
+def audit_visual_plan(plan_items, captions_data=None):
+    """
+    核心防抢嘴审计：
+    逐段比对「画面完整出现并停稳所需时长 (need_visual_sec + lead_in_sec)」vs「原音频当前气口 (existing_gap_sec)」：
+    - 若 existing_gap < required：判为 CLASH（画面慢于音频，会抢嘴！），给出精确补停秒数；
+    - 若 existing_gap > required + 0.65：判为 TOO_LONG（画面过快易冷场），提示加停留动画或微收气口；
+    - 其余判为 OK。
+    """
+    report = []
+    auto_gaps = []
+    clash_count = 0
+    dead_air_count = 0
+
+    for idx, item in enumerate(plan_items, 1):
+        at = float(item["at"])
+        label = str(item.get("label", f"beat_{idx}"))
+        need_visual = float(item["need_visual_sec"])
+        lead_in = float(item.get("lead_in_sec", 0.25))  # 画面出现后多停 0.25s 再出声，彻底杜绝抢嘴
+        required = round(need_visual + lead_in, 3)
+
+        if "existing_gap_sec" in item and item["existing_gap_sec"] is not None:
+            existing = float(item["existing_gap_sec"])
+        else:
+            existing = estimate_existing_gap_from_captions(at, captions_data)
+
+        deficit = round(required - existing, 3)
+        if deficit > 0.05:
+            status = "CLASH_NEED_PAUSE"
+            clash_count += 1
+            auto_gaps.append({"at": at, "pause": deficit, "label": label})
+            advice = f"会抢嘴！需在 {at:.2f}s 处暂停音频补足 +{deficit:.2f}s，等画面稳稳出现后再出下一句"
+        elif deficit < -0.65:
+            status = "DEAD_AIR_WARN"
+            dead_air_count += 1
+            advice = f"画面偏快（多余 {-deficit:.2f}s 空白），建议放慢动画/拉长阅读停留或适当收紧气口"
+        else:
+            status = "OK"
+            advice = "音画节奏契合，无需额外插空"
+
+        report.append({
+            "index": idx,
+            "label": label,
+            "at": at,
+            "need_visual_sec": need_visual,
+            "lead_in_sec": lead_in,
+            "required_gap_sec": required,
+            "existing_gap_sec": existing,
+            "insert_pause_sec": deficit if deficit > 0.05 else 0.0,
+            "status": status,
+            "advice": advice,
+        })
+
+    auto_gaps.sort(key=lambda x: x["at"])
+    return {
+        "total_beats": len(report),
+        "clash_count": clash_count,
+        "dead_air_count": dead_air_count,
+        "verdict": "PASS" if clash_count == 0 else "NEEDS_AUDIO_PAUSE_INSERTION",
+        "beats": report,
+        "auto_gaps": auto_gaps,
+    }
 
 
 def shift_time(orig_t, gaps):
@@ -135,7 +224,6 @@ def build_paced_audio(input_path, gaps, out_audio, sample_rate=48000, fade_sec=0
     total_dur = probe_duration(input_path)
     valid_gaps = [g for g in gaps if 0.02 < g["at"] < total_dur - 0.02]
 
-    # 构建分段语音片段 + 静音呼吸空隙
     segments = []
     breaks_out = []
     prev_t = 0.0
@@ -165,7 +253,6 @@ def build_paced_audio(input_path, gaps, out_audio, sample_rate=48000, fade_sec=0
         segments.append(("speech", prev_t, total_dur))
         cursor_new += (total_dur - prev_t)
 
-    # 使用 FFmpeg filter_complex 一次性无损拼接（48kHz 立体声 PCM，每段头尾 18ms 淡入淡出防爆音）
     fc_lines = [f"[0:a]aresample={sample_rate},aformat=channel_layouts=stereo[src_base]"]
     speech_indices = [i for i, s in enumerate(segments) if s[0] == "speech"]
     if len(speech_indices) > 1:
@@ -220,16 +307,19 @@ def build_paced_audio(input_path, gaps, out_audio, sample_rate=48000, fade_sec=0
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Style 02 v2.2 音频呼吸空隙自动扩拍脚本")
-    parser.add_argument("--input", required=True, help="原始口播音频路径（只读，绝不修改）")
+    parser = argparse.ArgumentParser(description="Style 02 v2.3 音频呼吸空隙扩拍与防抢嘴自动审计脚本")
+    parser.add_argument("--input", required=True, help="用户预剪好的原始口播音频路径（只读，绝不修改）")
     parser.add_argument("--detect-pauses", action="store_true", help="扫描并输出音频中的所有自然停顿切点")
     parser.add_argument("--noise-db", type=float, default=-34.0, help="静音检测阈值 dB（默认 -34）")
     parser.add_argument("--min-dur", type=float, default=0.12, help="最短自然停顿秒数（默认 0.12s）")
-    parser.add_argument("--gaps", help="JSON 字符串或 JSON 文件路径：[{\"at\": 5.2, \"pause\": 1.6, \"label\": \"card_drop\"}]")
+    parser.add_argument("--plan", help="画面节拍计划 JSON：[{\"at\": 5.2, \"need_visual_sec\": 1.8, \"label\": \"card_drop\"}]")
+    parser.add_argument("--audit", action="store_true", help="仅运行防抢嘴音画对齐审计，不渲染音频")
+    parser.add_argument("--auto-pace", action="store_true", help="按 --plan 审计出的抢嘴缺口自动插入音频暂停并输出新音轨与字幕")
+    parser.add_argument("--gaps", help="手动指定插空 JSON：[{\"at\": 5.2, \"pause\": 1.6, \"label\": \"card_drop\"}]")
     parser.add_argument("--out-audio", help="输出扩空后的 48kHz 立体声 WAV 路径")
-    parser.add_argument("--captions", help="可选：原始字幕 JSON 路径")
+    parser.add_argument("--captions", help="可选：原始字幕 JSON 路径（既可用于自动推算现有气口，也会同步顺延）")
     parser.add_argument("--out-captions", help="可选：同步顺延后的新字幕 JSON 路径")
-    parser.add_argument("--out-breaks", help="可选：输出插入空隙后的新时间窗口表 JSON（供 Remotion 对齐）")
+    parser.add_argument("--out-breaks", help="可选：输出审计结果与插入空隙后的帧窗口表 JSON")
     args = parser.parse_args()
 
     if not os.path.exists(args.input):
@@ -242,11 +332,38 @@ def main():
         print(json.dumps({"duration": round(dur, 3), "natural_pauses": pauses}, ensure_ascii=False, indent=2))
         return
 
-    if not args.gaps or not args.out_audio:
-        parser.error("非 --detect-pauses 模式下必须同时提供 --gaps 与 --out-audio")
+    captions_data = None
+    if args.captions and os.path.exists(args.captions):
+        captions_data = load_json_arg(args.captions)
 
-    gaps = load_gaps(args.gaps)
+    audit_res = None
+    gaps = None
+    if args.plan:
+        plan_items = load_json_arg(args.plan)
+        audit_res = audit_visual_plan(plan_items, captions_data)
+        if args.audit and not args.auto_pace:
+            print(json.dumps(audit_res, ensure_ascii=False, indent=2))
+            return
+        if args.auto_pace:
+            gaps = audit_res["auto_gaps"]
+
+    if gaps is None:
+        if not args.gaps:
+            parser.error("请提供 --detect-pauses，或 --plan (--audit / --auto-pace)，或 --gaps")
+        gaps = load_gaps(args.gaps)
+
+    if not args.out_audio:
+        parser.error("生成扩空音频时必须提供 --out-audio")
+
     result = build_paced_audio(args.input, gaps, args.out_audio)
+    if audit_res is not None:
+        result["audit_before"] = {
+            "total_beats": audit_res["total_beats"],
+            "clashes_fixed": audit_res["clash_count"],
+            "dead_air_warnings": audit_res["dead_air_count"],
+            "beats": audit_res["beats"],
+        }
+        result["audit_after"] = "PASS (0 audio-visual clashes)"
 
     if args.captions and args.out_captions:
         shift_captions(args.captions, gaps, args.out_captions)

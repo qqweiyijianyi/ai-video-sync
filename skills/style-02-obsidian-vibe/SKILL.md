@@ -1,21 +1,22 @@
 ---
 name: style-02-obsidian-vibe
 description: >-
-  Style 02 v2.2 standalone Remotion video creation skill: Pure Flat HD True One-Shot
+  Style 02 v2.3 standalone Remotion video creation skill: Pure Flat HD True One-Shot
   Infinite Node Canvas & Cinematic Visual Essay aesthetic (gold-standard 3:4 vertical
   1080x1440 / optional 16:9 1920x1080, 30fps; NO fisheye distortion by default — razor-sharp
-  edge-to-edge one-shot camera flight). Features lossless audio breath-gap pacing
-  (scripts/pace_audio_gaps.py), 3-beat tactile UI components (CardDropIntoBox ->
-  SlowTypewriterStage -> CursorClickButton), 1:1 pixel OCR-calibrated 2.5x macro zoom-ins,
-  01:20 native dark giant-text node cards, and optional fisheye add-on only when requested.
+  edge-to-edge one-shot camera flight). Features visual-first audio breath-gap pacing &
+  anti-clash audit gate (scripts/pace_audio_gaps.py --plan --auto-pace so audio pauses
+  whenever visuals need more time to appear cleanly without fighting speech), 3-beat tactile
+  UI components (CardDropIntoBox -> SlowTypewriterStage -> CursorClickButton), 1:1 pixel
+  OCR-calibrated 2.5x macro zoom-ins, and 01:20 native dark giant-text node cards.
   Use whenever the user asks for "风格2" / "用风格2剪辑" / "一镜到底" / "暗调电影风" /
   "无限画布风格". Strictly isolated from frozen Style 01 (editorial-video-studio).
 ---
 
-# 风格 02 v2.2｜纯平超清真·一镜到底无限画布 × 呼吸慢节奏（`style-02-obsidian-vibe`）
+# 风格 02 v2.3｜纯平超清真·一镜到底无限画布 × 以画定气口慢节奏（`style-02-obsidian-vibe`）
 
-> **【严格隔离声明】**：本技能为独立画风 **Style 02（`v2.2`）**，与已定型冻结的 **Style 01（`skills/editorial-video-studio/` / `icewhite-tech-studio-v1.0` 16:9 冰白科技编辑风）** 彻底隔离、互不修改、严禁混用。  
-> **【v2.2 关键定型：默认关闭鱼眼畸变！】**：按用户实测最终定调，本风格默认**纯平超清原生直出（`1080×1440` 零鱼眼、零边缘模糊）**，专注保留最精华的 **「单一连续 3D 摄像机一镜到底 + 音频先切呼吸空隙 + 卡片丢入/慢打字看清/点击生成三拍慢节奏 + OCR 零歪框真放大 + 原片 01:20 暗黑巨字节点卡」**。（鱼眼脚本 `apply_fisheye_rig.ps1` 仅作可选外挂，除非用户主动说“加鱼眼”，否则一律不套！）
+> **【严格隔离声明】**：本技能为独立画风 **Style 02（`v2.3`）**，与已定型冻结的 **Style 01（`skills/editorial-video-studio/` / `icewhite-tech-studio-v1.0` 16:9 冰白科技编辑风）** 彻底隔离、互不修改、严禁混用。  
+> **【v2.3 核心定型：以画定气口 + 默认零鱼眼】**：用户录播并粗剪好音频发来后，AI 绝不硬把画面塞进死音频里“抢嘴”；必须先用 [`scripts/pace_audio_gaps.py`](./scripts/pace_audio_gaps.py) 跑 **`--plan --auto-pace` 防抢嘴自动审计**——画面慢时主动暂停音频补气口，**等画面稳稳出现看清再出下一句音频**；同时默认纯平超清 `1080×1440` 原生直出（零鱼眼、零边缘模糊，鱼眼脚本仅用户点名才加）。
 
 ---
 
@@ -35,9 +36,12 @@ description: >-
 
 ## 风格 02 v2.2 核心制作 10 大铁律
 
-1. **【最高节奏红线】先给音频切呼吸空隙，再排画面（彻底根治画面乱、赶、没章法）**：
-   - 收到粗剪去气口后的 `音频.mp3` 时，**严禁直接硬塞零空隙音频**！
-   - 必须先跑 [`scripts/pace_audio_gaps.py`](./scripts/pace_audio_gaps.py)（先 `--detect-pauses` 找自然句末静音点，再在甩镜转场处插 `0.6s–0.8s`、在卡片丢入/慢打字/点生成演示处插 `1.5s–2.4s` 呼吸空隙，无损 18ms 防爆音微过渡并自动输出顺延后的 `captions_paced.json` 与 `paced_breaks.json`），绝不改动原音频。
+1. **【最高节奏门禁】以画定气口 · 画面先行、音频暂停让位（强制 `--plan --auto-pace` 自动防抢嘴审计！）**：
+   - 用户录播并粗剪好 `音频.mp3` 发来后，画面可能快可能慢——**绝不允许画面为了追嘴乱赶、也不允许音频抢在画面还没出现/字还没打完前冲出来**；
+   - 写 Remotion 代码前**必须**先把每一拍画面最低耗时写入 `beat_plan.json`，运行 [`scripts/pace_audio_gaps.py`](./scripts/pace_audio_gaps.py) **`--captions captions.json --plan beat_plan.json --auto-pace`** 做硬核审计：
+     - 只要某处画面耗时 + `0.25s` 落地缓冲 > 原音频当前气口，脚本自动在自然句末暂停音频补足空隙（`18ms` 防爆音微过渡），**等画面出现并停稳再出下一句音频**，并同步顺延字幕 `captions_paced.json`；
+     - 只要某处画面过快导致多余空白 `> 0.65s`，脚本会报 `DEAD_AIR_WARN` 提示拉长阅读停留或微调动画节奏；
+     - 必须拿到 **`audit_after: "PASS (0 audio-visual clashes)"`** 才准进入最终渲染，且全程只读绝不改动用户原音频！
 2. **【默认零鱼眼 · 纯平超清一镜到底】**：
    - 默认直接以 **`1080×1440`（3:4 黄金竖屏，30fps，CRF 15，BT.709）** 原生纯平渲染，四边锐利零变形、零色散模糊；仅在用户明确点名“加鱼眼”时才调用可选脚本 `apply_fisheye_rig.ps1`。
    - 正片主体所有模块必须真实铺在**同一张 `5400×3400` 暗黑微点阵无限画布**上，用发光贝塞尔连线串联，由**单台连续 3D 摄像机**钻入、回抽、沿连线滑轨横移，严禁退回静态暗黑 PPT 硬切。
@@ -59,7 +63,7 @@ description: >-
 
 ## 标准 4 阶段工业化执行步骤（当用户触发「用风格2剪辑 / 一镜到底」）
 
-1. **阶段 1｜音频呼吸空隙扩拍（必先执行！）**：用 `pace_audio_gaps.py --detect-pauses` 扫描自然停顿，在甩镜/卡片丢入/慢打字/点生成处无损插入 `0.6s–2.2s` 空隙，产出 `audio_paced.wav`、`captions_paced.json` 与 `paced_breaks.json`。
+1. **阶段 1｜音频打轴 + 防抢嘴自动审计与补气口（硬前置门禁！）**：对用户预剪好的 `音频.mp3` 跑 Whisper 得 `captions.json` + `pace_audio_gaps.py --detect-pauses` 找自然句末点 → 按画面动作列出 `beat_plan.json` → 跑 `pace_audio_gaps.py --captions captions.json --plan beat_plan.json --auto-pace` 自动把会抢嘴的地方暂停音频补足空隙，确保拿到 `PASS (0 audio-visual clashes)` 并生成 `audio_paced.wav`、`captions_paced.json` 与 `paced_breaks.json`。
 2. **阶段 2｜实景截图安全筛选与 RapidOCR 测绘**：剔除或裁切所有敏感违规卡片，按 1:1 原生像素挂载截图并用 `rapidocr-vision` 测准所有框选与放大坐标。
 3. **阶段 3｜搭建纯平 3:4（`1080×1440`）单合成一镜到底工程**：对照 [`examples/SeedTtsOneShotFlat21s.tsx`](./examples/SeedTtsOneShotFlat21s.tsx) 与 `paced_breaks.json` 帧窗口，编排 `CardDropIntoBox → SlowTypewriterStage → CursorClickButton`、暗黑巨字节点卡与连续 3D 摄像机轨迹（默认不套鱼眼）。
 4. **阶段 4｜声场混音 + BT.709 封装 + 6 帧终检**：合成机械键盘敲字、卡片落锁、按钮点击与原声闪避混音，封装 BT.709 MP4 并抽 6 帧拼图肉眼确认零歪框、零切边后再交付。

@@ -18,22 +18,30 @@
 | **鼠标移过去点击「生成」按钮** | `0.5s – 0.8s` | 按钮按下回弹微清脆点击音 + 暖金微光泛音 |
 | **原声成品试听（如 AI 配音效果）** | 原声时长 + `0.4s` | 铺底音乐提前 `200ms` 自动闪避压至 `16%`，让原声 100% 透亮 |
 
-### 标准 3 步执行命令
+### 标准 3 步执行命令（推荐用 v2.3 `--plan --auto-pace` 自动防抢嘴审计！）
 ```powershell
-# 第 1 步：先扫描原音频中所有自然句末停顿点（严禁切在半个字中间！）
+# 第 1 步：扫描用户预剪音频中所有自然句末停顿点（严禁切在半个字中间！）
 python "D:\AI_Video_Studio\.agents\skills\style-02-obsidian-vibe\scripts\pace_audio_gaps.py" `
   --input "01_原始素材\音频.mp3" --detect-pauses
 
-# 第 2 步：挑选自然停顿中点插入视觉呼吸空隙，同时自动顺延字幕与输出空隙时间表
+# 第 2 步：写出画面节拍计划 beat_plan.json（列出每处需要等画面出现/打字的最低耗时 need_visual_sec）
+# 示例 beat_plan.json:
+# [
+#   {"at": 4.80, "label": "whip_to_doubao",           "need_visual_sec": 0.70, "lead_in_sec": 0.20},
+#   {"at": 9.20, "label": "card_drop_slow_type_click", "need_visual_sec": 2.20, "lead_in_sec": 0.25}
+# ]
+
+# 第 3 步：一键运行防抢嘴自动审计 + 自动在抢嘴处暂停音频补气口 + 顺延字幕时间轴
 python "D:\AI_Video_Studio\.agents\skills\style-02-obsidian-vibe\scripts\pace_audio_gaps.py" `
   --input "01_原始素材\音频.mp3" `
-  --gaps '[{"at": 4.80, "pause": 0.7, "label": "whip_to_doubao"}, {"at": 9.20, "pause": 2.2, "label": "card_drop_slow_type_click"}]' `
   --captions "02_口播稿与字幕\captions.json" `
+  --plan "02_口播稿与字幕\beat_plan.json" `
+  --auto-pace `
   --out-audio "02_口播稿与字幕\audio_paced.wav" `
   --out-captions "02_口播稿与字幕\captions_paced.json" `
   --out-breaks "02_口播稿与字幕\paced_breaks.json"
 ```
-> 扩空生成的 `paced_breaks.json` 会直接给出每个视觉动作的精确 `start_frame_30fps` 与 `end_frame_30fps`，写 Remotion 动画时直接按这个帧区间排动作，音画 100% 严丝合缝！
+> **审计门禁规则**：脚本会自动对比每拍 `need_visual_sec + lead_in_sec` 与 `captions.json` 中现有句间气口——只要会抢嘴（`CLASH_NEED_PAUSE`），立即算出精确缺口并暂停音频补足空隙，让**画面先稳稳出现再出下一句音频**；若某处画面过快多出 `> 0.65s` 空白，会报 `DEAD_AIR_WARN` 提示拉长停留或调慢动画。必须拿到 `audit_after: "PASS (0 audio-visual clashes)"` 才准进最终渲染！
 
 ---
 
