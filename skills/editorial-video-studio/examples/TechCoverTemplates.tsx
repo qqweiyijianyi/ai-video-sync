@@ -28,17 +28,17 @@ export const EP03_COVER_DARK: TechCoverProps = {
   theme: "dark",
   channel: "熊猫怪兽AI日记",
   eyebrow: "COMFYUI 实测工作流",
-  titlePrefix: "糊图一键修成",
-  titleAccent: "4K",
+  titlePrefix: "糊图一键",
+  titleAccent: "高清修复",
   subtitle: "连提示词都不用写 · 细节清晰不走样",
   beforePath: "ep03_covers/compare_before.jpg",
   afterPath: "ep03_covers/compare_after.jpg",
   leftTag: "压缩糊图",
-  rightTag: "4K 精修直出",
+  rightTag: "高清精修",
   modelNote: "MiniMax H3 Image + 照片修复 LoRA",
   pillars: [
     { big: "0 提示词", small: "留空点运行" },
-    { big: "原生 4K", small: "不用外挂放大" },
+    { big: "6 步出图", small: "最高 1440×1440" },
     { big: "云端即用", small: "零门槛一键跑" },
   ],
 };
@@ -297,16 +297,17 @@ export const TechCover3x4: React.FC<TechCoverProps> = (props) => {
               display: "flex",
               alignItems: "baseline",
               justifyContent: "center",
-              gap: 16,
+              gap: 14,
               lineHeight: 1.05,
               letterSpacing: -2,
+              whiteSpace: "nowrap",
             }}
           >
-            <span style={{ fontSize: 102, fontWeight: 900, color: p.ink }}>{props.titlePrefix}</span>
+            <span style={{ fontSize: 98, fontWeight: 900, color: p.ink }}>{props.titlePrefix}</span>
             <span
               style={{
-                fontFamily: NUM,
-                fontSize: 122,
+                fontFamily: FONT,
+                fontSize: 102,
                 fontWeight: 900,
                 background: p.accent,
                 WebkitBackgroundClip: "text",
@@ -423,19 +424,19 @@ export const TechCover16x9: React.FC<TechCoverProps> = (props) => {
       >
         {/* 顶部栏：超大双色主标题 + 右侧极简频道与技术徽标 */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 18 }}>
-            <span style={{ fontSize: 88, fontWeight: 900, color: p.ink, letterSpacing: -2, lineHeight: 1.0 }}>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 14 }}>
+            <span style={{ fontSize: 84, fontWeight: 900, color: p.ink, letterSpacing: -2, lineHeight: 1.0 }}>
               {props.titlePrefix}
             </span>
             <span
               style={{
-                fontFamily: NUM,
-                fontSize: 106,
+                fontFamily: FONT,
+                fontSize: 88,
                 fontWeight: 900,
                 background: p.accent,
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
-                lineHeight: 0.96,
+                lineHeight: 0.98,
                 filter: isDark ? "drop-shadow(0 8px 24px rgba(56,189,248,0.40))" : "none",
               }}
             >
