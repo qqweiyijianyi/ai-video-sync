@@ -1,7 +1,9 @@
 # 从零剪出定稿模板：完整分步拆解与迭代手册
 
 > 本文严格按时间顺序，完整拆解从拍板“从零重剪”之后实际执行的每一步命令、代码架构、设计参数、渲染踩坑修复，以及最终定型为标准模板的 3 轮迭代过程。  
-> 配合标杆源码 [`skills/editorial-video-studio/examples/Ep03Remake140s.tsx`](./skills/editorial-video-studio/examples/Ep03Remake140s.tsx) 与坐标工具 [`skills/editorial-video-studio/scripts/rapidocr_mcp_server.py`](./skills/editorial-video-studio/scripts/rapidocr_mcp_server.py)，后续每一期视频都可以直接按此手册复现或局部迭代。
+> 配合标杆源码 [`skills/editorial-video-studio/examples/Ep03Remake140s.tsx`](./skills/editorial-video-studio/examples/Ep03Remake140s.tsx)、[`examples/Ep03FreshV3_140s.tsx`](./skills/editorial-video-studio/examples/Ep03FreshV3_140s.tsx) 与动效库 [`examples/KineticKit.tsx`](./skills/editorial-video-studio/examples/KineticKit.tsx)，后续每一期视频都可以直接按此手册复现或局部迭代。
+>
+> **【新期必守 · 全局视觉升级（覆盖旧版细节）】**：以后所有新视频一律以 [`SKILL.md`](./skills/editorial-video-studio/SKILL.md) 铁律 9–11 与 `KineticKit.tsx` 为准——① 录屏多要点讲解用 `SplitStageZoomAside`（先框选 → 缩至 58% 靠左 → 右侧冰白大字展开 → 回弹复原），禁盖画面正中；② 全面执行 `MOBILE_TYPE` 手机+电脑大字红线（浮标/标签 `32–44px`、主字幕 `44px / bottom: 48`、底部 `160px` 禁放角标、全屏仅留上半区单处 `MobileAnchorCard`）；③ 真人讲解页分拍换屏禁堆字墙，严禁放 `<600px` 模糊软件缩略图。
 
 ---
 

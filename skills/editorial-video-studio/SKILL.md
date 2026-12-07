@@ -15,7 +15,7 @@ description: >-
 ## 技能文件结构
 
 - **动效、缓动与全部 15 种转场公式**：[`references/transitions-and-motion.md`](./references/transitions-and-motion.md)
-- **高动感交互与文字排版 20 套公式库（K01–K20）**：[`references/kinetic-patterns.md`](./references/kinetic-patterns.md)
+- **高动感交互与文字排版 21 套公式库（K01–K21，含让位分屏）**：[`references/kinetic-patterns.md`](./references/kinetic-patterns.md)
 - **布局几何、设计 Token、8 大组件与 10 类分镜原型**：[`references/components-and-layout.md`](./references/components-and-layout.md)
 - **素材目录契约清单与全帧内/防越界规格**：[`references/asset-manifest.md`](./references/asset-manifest.md)
 - **音频、BGM 情绪曲线、人声闪避与 16 处音效时刻表**：[`references/audio-and-sfx.md`](./references/audio-and-sfx.md)
@@ -27,7 +27,7 @@ description: >-
 - **视觉验收联系表（5 秒初筛 / 50 帧预览 / 局部放大）脚本**：[`scripts/make_qc_grid.py`](./scripts/make_qc_grid.py)
 - **完整定稿示范源码（经典基础版 1814 行）**：[`examples/Ep03Remake140s.tsx`](./examples/Ep03Remake140s.tsx)
 - **逐句实时交互与高动感推倒重做示范源码（V3 进阶版）**：[`examples/Ep03FreshV3_140s.tsx`](./examples/Ep03FreshV3_140s.tsx)
-- **可复用高弹动效引擎组件库（K01/K02/K06/K07/K09/K10/K12/K13）**：[`examples/KineticKit.tsx`](./examples/KineticKit.tsx)
+- **可复用高弹动效与手机大字引擎组件库（含 `MOBILE_TYPE` / `SplitStageZoomAside` / `MobileAnchorCard`）**：[`examples/KineticKit.tsx`](./examples/KineticKit.tsx)
 - **配套字幕数据样例（`Ep03CaptionCue` / `EP03_FULL_CAPTIONS`）**：[`examples/data/ep03FullCaptions.ts`](./examples/data/ep03FullCaptions.ts)
 - **可独立跑通的 Remotion 最小工程配置（`package.json` / `remotion.config.ts` / `tsconfig.json` / `src/index.ts` / `src/Root.tsx`）**：[`examples/starter/`](./examples/starter/)
 
@@ -43,6 +43,9 @@ description: >-
 6. **未亲眼看实渲截图复核，绝不交付**：必须经过「`tsc` 零报错 → `CRF 18` 预览 + 覆盖切点的密集联系表肉眼体检 → 修瑕 → `CRF 15` 终渲 + BT.709 转码 + 终版抽帧与响度终检」闭环。
 7. **全切片首尾帧 `[FIRST]+[LAST]` 强制肉眼审核**：所有从原片切出的 MP4 片段在写代码前必须生成「首帧 + 末帧」双栏联系表并用视觉工具逐行核对，确保片头无上镜头残留、片尾距下一硬切点留足 `≥0.25s` 安全余量，彻底杜绝串帧闪屏。
 8. **大改版一律独立目录推倒重做，且必须逐句交互演绎**：涉及内容或节奏重构时，绝不在旧版成品或旧素材目录上硬打补丁覆盖，必须新建独立 `public/<ep_new>/` 与全新组件名、输出全新不覆盖的成片文件；口播讲到哪个功能，画面就同步做对应的实时交互演示（如 6 步采样进度灯逐格变清、红叉划掉旧方案、组件抛物线飞入），拒绝静态白底卡贴图。
+9. **录屏多要点解说一律「大屏框选 → 让位分屏 → 回弹复原」（`K21`）**：在录屏上展开 ≥2 条解释要点时，**严禁把说明卡盖在录屏正中间遮挡软件画面**。必须直接使用 `KineticKit.tsx` 中的 `SplitStageZoomAside`：先全幅清晰框选目标行/按钮 → 整块录屏带高亮框丝滑缩至 `~58%` 靠左让位 → 右侧纯净冰白舞台按口播逐条弹出 `34px–38px` 超大号深色粗体说明卡 → 讲完丝滑回弹大屏接下一步操作。
+10. **手机 + 电脑双端可读性字号与安全区硬红线（`MOBILE_TYPE`）**：横屏 `1920×1080` 在手机竖屏会被缩小约 5 倍，**彻底淘汰 `16–20px` 散落角落小胶囊**！所有需观众看懂的中文浮标/状态牌/要点字一律 **`≥ 32px–44px` 粗体**（硬下限 `30px`），底部口播主字幕统一 **`44px` 特粗抬至 `bottom: 48`**；底部 **`160px` 内除主字幕外禁放任何角标**（避开播放器进度条与抖音底部文案）；同一全屏镜头最多只保留 **1 处 `MobileAnchorCard` 大字收口块**。
+11. **真人出镜页「分拍换屏禁堆字墙、禁缩软件整屏截图」**：真人全屏口播页严禁在一侧一口气堆叠 5–8 行小字与胶囊，必须按口播分拍替换，**同一时刻每侧最多 2–3 个超大号核心元素**；严禁把带细小文字的软件整屏截图缩成 `<600px` 小卡片挂在人物旁边（电脑都看不清、手机一团糊），两侧只放 `36–48px` 大字图形化亮点卡或单控件大字卡片。
 
 ---
 
@@ -59,12 +62,12 @@ description: >-
 
 ### 阶段 2｜分镜结构与视觉编排
 阅读 [`references/components-and-layout.md`](./references/components-and-layout.md) 选择适配当期口播的分镜原型：
-- 开场钩子 → 全屏原片对比 + 顶部大字（`SceneHook`）
-- 真人讲解 → 左右暗角渐弱 + 左侧竖线无框大字 + 右侧无白框 16:9 悬浮物与纯白文件名浮条（`ScenePresenter`）
-- 多指标卖点 → 3 张 3D 立体纵深卡（当前卡前浮亮蓝光）+ 细小多图自动弹出 `1380px` 前景大弹窗（`SceneFeatures`）
-- 案例演示 → 扇形预告 → 输入/输出箭头展开 → 滑块对比 → 2D 推入 3D（`SceneCases`）
+- 开场钩子 → 全屏原片对比 + 顶部大字 + 单处上半区 `MobileAnchorCard`（`SceneHook`）
+- 真人讲解 → 左右暗角渐弱 + **分拍换屏无框大字焦点（每侧同屏 ≤2–3 个大元素，字号 `36–88px`）+ 右侧纯图形大字亮点卡，严禁缩入 `<600px` 带小字软件截图**（`ScenePresenter`）
+- 多指标卖点 → 顶部实时进度标签 + 说到哪演到哪的实时交互演示（如 6 步采样进度灯、红叉划掉旧方案）+ 细小多图自动弹出 `1380px` 前景大弹窗（`SceneFeatures`）
+- 案例演示 → 扇形预告 → 输入/输出抛物线飞入展开 → 滑块对比 → 2D 推入 3D（`SceneCases`）
 - 体积/参数对比与清单 → 红绿体积条（`SceneSize`）+ 复用高亮清单（`SceneEncoder`）
-- 软件/网页实操 → `ScreenCard` 16:9 悬浮实录 + `<Focus>`（`sweep` / `ring` / `click`，白网页压暗 `0.14`、暗界面 `0.34`）
+- 软件/网页实操 → `ScreenCard` 16:9 悬浮实录 + `<Focus>`（`sweep` / `ring` / `click`，标签字号 `≥32px`，白网页压暗 `0.14`、暗界面 `0.34`）；遇多要点讲解必须套用 `SplitStageZoomAside`（**框选 → 缩放靠左 → 右侧冰白大字展开 → 回弹复原**），严禁在录屏中间盖卡片
 
 ### 阶段 3｜转场编排与代码实现
 按 [`references/transitions-and-motion.md`](./references/transitions-and-motion.md) 给每个主切点分配互不重复的入场/退场组合，新建独立合成组件并注册到 `src/Root.tsx`，确保所有视频片段一律通过 `<Clip>` 播放，最后运行 `npx tsc --noEmit` 确认零报错。

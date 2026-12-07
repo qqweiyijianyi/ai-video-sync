@@ -2,7 +2,7 @@ import React from "react";
 import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 
 // ══════════════════════════════════════════════════════════════════════════════
-// KineticKit · 高动感交互与文字排版动效原语库（源自 30fps 逐帧拆解 K01–K20）
+// KineticKit · 高动感交互与文字排版动效原语库（源自 30fps 逐帧拆解 K01–K21）
 // ══════════════════════════════════════════════════════════════════════════════
 
 const CL = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -10,6 +10,24 @@ const EASE_OUT = Easing.bezier(0.22, 1, 0.36, 1);
 const FONT = '"Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif';
 const NUM = '"Segoe UI", "Microsoft YaHei UI", sans-serif';
 const MONO = '"Cascadia Code", "JetBrains Mono", Consolas, monospace';
+
+/**
+ * 手机 + 电脑双端可读性字号与安全区硬红线（1920×1080 横屏标准，全局默认执行）
+ * - 手机竖屏刷到横屏视频时会缩小约 4.5–5×，16–20px 小字会缩成 4px 彻底不可见
+ * - 任何需要观众看懂的中文信息严禁低于 MIN_READABLE_ZH (30px)
+ * - 底部 SAFE_BOTTOM_PX (160px) 内除主字幕外禁放任何角标/胶囊
+ */
+export const MOBILE_TYPE = {
+  HERO_TITLE: 76,        // 主视觉冲击大标题（56–88px）
+  SUBTITLE: 44,          // 底部口播主字幕（特粗，对标手机一秒扫清）
+  SUBTITLE_BOTTOM: 48,   // 主字幕距底像素（避开播放器进度条）
+  ANCHOR_TITLE: 38,      // 全屏状态大标牌主字（36–44px）
+  CARD_BODY: 34,         // 让位分屏 / 要点卡正文（32–38px）
+  FOCUS_TAG: 32,         // OCR 高亮框悬浮标注字（30–34px）
+  MIN_READABLE_ZH: 30,   // 可读中文硬下限（彻底淘汰 16–20px 小胶囊）
+  SAFE_BOTTOM_PX: 160,   // 底部播放器/抖音文案禁区高度
+  MIN_SCREENSHOT_W: 640, // 带文字软件截图最小展示宽度（严禁缩成 <600px 小卡）
+} as const;
 
 // 精确控制理论标定的 3 档物理弹簧（30fps）
 export const KINETIC_SPRING = {
@@ -376,6 +394,7 @@ export const TranslateStrikeCard: React.FC<{
   eyebrow?: string;
   startFrame: number;
   strikeDelay?: number;
+  size?: "mobile" | "compact";
   style?: React.CSSProperties;
 }> = ({
   jargon,
@@ -383,6 +402,7 @@ export const TranslateStrikeCard: React.FC<{
   eyebrow = "大白话翻译",
   startFrame,
   strikeDelay = 5,
+  size = "mobile",
   style,
 }) => {
   const frame = useCurrentFrame();
@@ -393,27 +413,28 @@ export const TranslateStrikeCard: React.FC<{
     ...CL,
     easing: EASE_OUT,
   });
+  const isMobile = size === "mobile";
 
   return (
     <div
       style={{
-        background: "rgba(255,255,255,0.96)",
-        borderRadius: 16,
-        padding: "14px 20px",
+        background: "rgba(255,255,255,0.97)",
+        borderRadius: isMobile ? 20 : 16,
+        padding: isMobile ? "18px 26px" : "14px 20px",
         border: "1.5px solid rgba(15,23,42,0.12)",
         boxShadow: "0 16px 38px rgba(15,23,42,0.22)",
         display: "inline-flex",
         flexDirection: "column",
-        gap: 6,
+        gap: isMobile ? 8 : 6,
         ...pop,
         ...style,
       }}
     >
-      <span style={{ fontFamily: FONT, fontSize: 13, fontWeight: 800, color: "#64748B", letterSpacing: 0.6 }}>
+      <span style={{ fontFamily: FONT, fontSize: isMobile ? 18 : 13, fontWeight: 800, color: "#64748B", letterSpacing: 0.6 }}>
         {eyebrow}
       </span>
       <div style={{ position: "relative", display: "inline-block", alignSelf: "flex-start" }}>
-        <span style={{ fontFamily: MONO, fontSize: 16, fontWeight: 700, color: "#94A3B8" }}>
+        <span style={{ fontFamily: MONO, fontSize: isMobile ? 20 : 16, fontWeight: 700, color: "#94A3B8" }}>
           {jargon}
         </span>
         <div
@@ -421,16 +442,16 @@ export const TranslateStrikeCard: React.FC<{
             position: "absolute",
             left: -3,
             top: "52%",
-            height: 2.5,
+            height: isMobile ? 3 : 2.5,
             width: `calc(${strikeP}% + 6px)`,
             background: "#EF4444",
             borderRadius: 99,
           }}
         />
       </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <span style={{ color: "#16A34A", fontWeight: 900, fontSize: 18 }}>↓</span>
-        <span style={{ fontFamily: FONT, fontSize: 21, fontWeight: 900, color: "#0F172A" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <span style={{ color: "#16A34A", fontWeight: 900, fontSize: isMobile ? 26 : 18 }}>↓</span>
+        <span style={{ fontFamily: FONT, fontSize: isMobile ? 30 : 21, fontWeight: 900, color: "#0F172A" }}>
           {plain}
         </span>
       </div>
@@ -496,8 +517,9 @@ export const DualTogglePill: React.FC<{
   rightLabel: string;
   startFrame: number;
   switchAtFrame: number;
+  size?: "mobile" | "compact";
   style?: React.CSSProperties;
-}> = ({ leftLabel, rightLabel, startFrame, switchAtFrame, style }) => {
+}> = ({ leftLabel, rightLabel, startFrame, switchAtFrame, size = "mobile", style }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const pop = useSnapPop(startFrame, { fromScale: 0.78, fromY: 12 });
@@ -512,6 +534,7 @@ export const DualTogglePill: React.FC<{
           config: KINETIC_SPRING.snappy,
         });
   const clamped = Math.min(1.04, Math.max(0, slide));
+  const isMobile = size === "mobile";
 
   return (
     <div
@@ -519,10 +542,10 @@ export const DualTogglePill: React.FC<{
         position: "relative",
         display: "inline-flex",
         alignItems: "center",
-        padding: 5,
+        padding: isMobile ? 7 : 5,
         borderRadius: 999,
-        background: "rgba(255,255,255,0.94)",
-        boxShadow: "0 10px 28px rgba(0,0,0,0.28)",
+        background: "rgba(255,255,255,0.96)",
+        boxShadow: "0 12px 32px rgba(0,0,0,0.32)",
         ...pop,
         ...style,
       }}
@@ -530,10 +553,10 @@ export const DualTogglePill: React.FC<{
       <div
         style={{
           position: "absolute",
-          top: 5,
-          bottom: 5,
-          left: 5,
-          width: "calc(50% - 5px)",
+          top: isMobile ? 7 : 5,
+          bottom: isMobile ? 7 : 5,
+          left: isMobile ? 7 : 5,
+          width: `calc(50% - ${isMobile ? 7 : 5}px)`,
           borderRadius: 999,
           background: "#2563EB",
           transform: `translateX(${clamped * 100}%)`,
@@ -547,11 +570,11 @@ export const DualTogglePill: React.FC<{
             style={{
               position: "relative",
               zIndex: 2,
-              width: 112,
+              width: isMobile ? 176 : 112,
               textAlign: "center",
-              padding: "8px 0",
+              padding: isMobile ? "12px 0" : "8px 0",
               fontFamily: FONT,
-              fontSize: 21,
+              fontSize: isMobile ? 32 : 21,
               fontWeight: 900,
               color: active ? "#FFFFFF" : "#334155",
             }}
@@ -560,6 +583,338 @@ export const DualTogglePill: React.FC<{
           </div>
         );
       })}
+    </div>
+  );
+};
+
+/**
+ * K21：录屏框选让位分屏（Split-Stage Zoom-Aside，全局默认标配）
+ * - 阶段 1（splitStartFrame 前）：16:9 录屏全幅居中（1472×828），先清晰框选目标参数/按钮
+ * - 阶段 2（splitStartFrame ~ splitEndFrame）：整块录屏带框选丝滑缩小靠边（默认左移缩至 58% = 854×480），
+ *   另一侧纯净冰白舞台按口播逐条弹出 34–38px 超大号粗体说明卡，零遮挡软件画面、手机电脑一秒看清
+ * - 阶段 3（splitEndFrame 后）：说明卡利落退场，录屏丝滑回弹复原 100% 全幅，无缝衔接下一步实操
+ */
+export interface SplitAsideItem {
+  num: string;
+  title: string;
+  detail?: string;
+  startFrame: number;
+  accent?: "blue" | "green" | "orange";
+}
+
+export const SplitStageZoomAside: React.FC<{
+  splitStartFrame: number;
+  splitEndFrame: number;
+  stageWidth?: number;
+  stageHeight?: number;
+  shrinkScale?: number;
+  screenSide?: "left" | "right";
+  eyebrow?: string;
+  heading?: string;
+  items: SplitAsideItem[];
+  children: React.ReactNode;
+}> = ({
+  splitStartFrame,
+  splitEndFrame,
+  stageWidth = 1472,
+  stageHeight = 828,
+  shrinkScale = 0.58,
+  screenSide = "left",
+  eyebrow,
+  heading,
+  items,
+  children,
+}) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  const enterSpr =
+    frame < splitStartFrame
+      ? 0
+      : spring({ frame: frame - splitStartFrame, fps, config: { damping: 20, stiffness: 220, mass: 0.85 } });
+  const exitSpr =
+    frame < splitEndFrame
+      ? 0
+      : spring({ frame: frame - splitEndFrame, fps, config: { damping: 20, stiffness: 220, mass: 0.85 } });
+
+  const splitP = Math.max(0, Math.min(1, enterSpr - exitSpr));
+  const curScale = 1 - (1 - shrinkScale) * splitP;
+  const shrunkW = stageWidth * shrinkScale;
+  const maxShiftX = (stageWidth - shrunkW) / 2;
+  const shiftX = (screenSide === "left" ? -maxShiftX : maxShiftX) * splitP;
+
+  const panelW = Math.round(stageWidth - shrunkW - 36);
+  const panelFadeOut =
+    frame >= splitEndFrame - 4 ? interpolate(frame, [splitEndFrame - 4, splitEndFrame + 3], [1, 0], CL) : 1;
+  const panelOp = interpolate(splitP, [0.15, 0.75], [0, 1], CL) * panelFadeOut;
+
+  const accentMap = {
+    blue: { bg: "#2563EB", soft: "#EFF4FF", border: "rgba(37,99,235,0.28)" },
+    green: { bg: "#16A34A", soft: "#ECFDF3", border: "rgba(22,163,74,0.32)" },
+    orange: { bg: "#EA580C", soft: "#FFF7ED", border: "rgba(234,88,12,0.32)" },
+  } as const;
+
+  return (
+    <div style={{ position: "relative", width: stageWidth, height: stageHeight }}>
+      {/* 16:9 录屏本体（带内部 Focus 框选同步缩放让位与回弹） */}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          transform: `translateX(${shiftX}px) scale(${curScale})`,
+          transformOrigin: "center center",
+          zIndex: 5,
+        }}
+      >
+        {children}
+      </div>
+
+      {/* 让位后露出的纯净冰白区大字逐条解说栏 */}
+      {panelOp > 0.01 && (
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            bottom: 0,
+            ...(screenSide === "left" ? { right: 0 } : { left: 0 }),
+            width: panelW,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            gap: 20,
+            opacity: panelOp,
+            zIndex: 12,
+            pointerEvents: "none",
+          }}
+        >
+          {(eyebrow || heading) && (
+            <div style={{ marginBottom: 4 }}>
+              {eyebrow && (
+                <div
+                  style={{
+                    fontFamily: FONT,
+                    fontSize: 22,
+                    fontWeight: 800,
+                    color: "#2563EB",
+                    letterSpacing: 1,
+                    marginBottom: 6,
+                  }}
+                >
+                  {eyebrow}
+                </div>
+              )}
+              {heading && (
+                <div
+                  style={{
+                    fontFamily: FONT,
+                    fontSize: 40,
+                    fontWeight: 900,
+                    color: "#0F172A",
+                    lineHeight: 1.18,
+                  }}
+                >
+                  {heading}
+                </div>
+              )}
+            </div>
+          )}
+
+          {items.map((it, idx) => {
+            const sp =
+              frame < it.startFrame
+                ? 0
+                : spring({ frame: frame - it.startFrame, fps, config: KINETIC_SPRING.snappy });
+            const op = frame < it.startFrame ? 0 : Math.min(1, sp * 1.45);
+            const sc = 0.78 + 0.22 * sp;
+            const ty = (1 - sp) * 16;
+            const ac = accentMap[it.accent ?? "blue"];
+
+            return (
+              <div
+                key={`${it.num}-${idx}`}
+                style={{
+                  background: "#FFFFFF",
+                  borderRadius: 22,
+                  padding: "22px 26px",
+                  border: `2px solid ${ac.border}`,
+                  boxShadow:
+                    "0 4px 12px rgba(15,23,42,0.06), 0 18px 40px -10px rgba(15,23,42,0.14), inset 0 2px 0 rgba(255,255,255,1)",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 18,
+                  opacity: op,
+                  transform: `translateY(${ty}px) scale(${sc})`,
+                  transformOrigin: screenSide === "left" ? "left center" : "right center",
+                }}
+              >
+                <div
+                  style={{
+                    minWidth: 58,
+                    height: 58,
+                    borderRadius: 16,
+                    background: ac.bg,
+                    color: "#FFFFFF",
+                    fontFamily: NUM,
+                    fontSize: 28,
+                    fontWeight: 900,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
+                >
+                  {it.num}
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                  <div
+                    style={{
+                      fontFamily: FONT,
+                      fontSize: MOBILE_TYPE.CARD_BODY,
+                      fontWeight: 900,
+                      color: "#0F172A",
+                      lineHeight: 1.24,
+                    }}
+                  >
+                    {it.title}
+                  </div>
+                  {it.detail && (
+                    <div
+                      style={{
+                        fontFamily: FONT,
+                        fontSize: 24,
+                        fontWeight: 700,
+                        color: "#475569",
+                        lineHeight: 1.3,
+                      }}
+                    >
+                      {it.detail}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/**
+ * 手机端大字收口锚点卡（MobileAnchorCard）
+ * - 彻底取代全屏画面角落散落的 16–20px 蚂蚁小胶囊
+ * - 同一画面只收口为 1 处高对比度大号视觉块，强制位于上半安全区（严禁踩底部 160px 播放器/抖音禁区）
+ */
+export const MobileAnchorCard: React.FC<{
+  title: string;
+  bullets?: Array<{ text: string; startFrame?: number }>;
+  tone?: "green" | "blue" | "orange" | "dark";
+  position?: "top-right" | "top-left";
+  startFrame?: number;
+  endFrame?: number;
+  style?: React.CSSProperties;
+}> = ({
+  title,
+  bullets = [],
+  tone = "green",
+  position = "top-right",
+  startFrame = 4,
+  endFrame,
+  style,
+}) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const cardPop = useSnapPop(startFrame, { fromScale: 0.76, fromY: 14, endFrame });
+  if (frame < startFrame || (endFrame !== undefined && frame > endFrame)) return null;
+
+  const badgeColors = {
+    green: "#16A34A",
+    blue: "#2563EB",
+    orange: "#EA580C",
+    dark: "#334155",
+  } as const;
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: 104,
+        ...(position === "top-right" ? { right: 56 } : { left: 56 }),
+        zIndex: 30,
+        background: "rgba(15,23,42,0.88)",
+        backdropFilter: "blur(14px)",
+        borderRadius: 24,
+        padding: "20px 28px",
+        border: "1.5px solid rgba(255,255,255,0.22)",
+        boxShadow: "0 20px 48px rgba(0,0,0,0.42)",
+        display: "flex",
+        flexDirection: "column",
+        gap: 14,
+        pointerEvents: "none",
+        ...cardPop,
+        ...style,
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+        <div
+          style={{
+            width: 10,
+            height: 36,
+            borderRadius: 99,
+            background: badgeColors[tone],
+            flexShrink: 0,
+          }}
+        />
+        <span
+          style={{
+            fontFamily: FONT,
+            fontSize: MOBILE_TYPE.ANCHOR_TITLE,
+            fontWeight: 900,
+            color: "#FFFFFF",
+            lineHeight: 1.15,
+            whiteSpace: "nowrap",
+          }}
+        >
+          {title}
+        </span>
+      </div>
+
+      {bullets.length > 0 && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 10, paddingLeft: 24 }}>
+          {bullets.map((b, i) => {
+            const st = b.startFrame ?? startFrame + 8 + i * 6;
+            const sp = frame < st ? 0 : spring({ frame: frame - st, fps, config: KINETIC_SPRING.bounce });
+            const op = frame < st ? 0 : Math.min(1, sp * 1.45);
+            const tx = (1 - sp) * 14;
+            return (
+              <div
+                key={i}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
+                  opacity: op,
+                  transform: `translateX(${tx}px)`,
+                }}
+              >
+                <span style={{ color: "#4ADE80", fontWeight: 900, fontSize: 30, lineHeight: 1 }}>✓</span>
+                <span
+                  style={{
+                    fontFamily: FONT,
+                    fontSize: 32,
+                    fontWeight: 800,
+                    color: "#F1F5F9",
+                    lineHeight: 1.2,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {b.text}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };
