@@ -6,6 +6,9 @@
 
 ## 1. 当前最新定型（2026-12-07 V4 旗舰标准收口 · 新对话开箱即用）
 
+- **Style 01 正式命名打包冻结（`icewhite-tech-studio-v1.0` · 冰白科技编辑风）**：
+  - 独立压缩归档包已生成并上传仓库：[`releases/icewhite-tech-studio-v1.0.zip`](./releases/icewhite-tech-studio-v1.0.zip)（同时打上只读 Git Tag `icewhite-tech-studio-v1.0`）；
+  - **多画风隔离铁律生效**：`skills/editorial-video-studio/` 作为风格 01 稳定定型包已冻结，**以后要做新的视频画面风格一律在 `skills/` 下新建独立文件夹（如 `skills/style-02-<新风格>/`）**，绝不覆盖或修改本包！
 - **全套调试规则与组件已全局固化（单一真源）**：
   - 主剪辑、文案与封面技能包 [`skills/editorial-video-studio/SKILL.md`](./skills/editorial-video-studio/SKILL.md) 已同步至本地工作区 `.agents/skills/editorial-video-studio/`（24 文件 100% 字节一致），内置 **7 份参考规范**（含 `K01–K22` 高弹动效与双图丝滑滑块、12 条全局铁律、13 大避坑指南、**口播/三平台发布文案与科技风封面规范** [`references/copywriting-and-covers.md`](./skills/editorial-video-studio/references/copywriting-and-covers.md)）、**5 个自动化脚本**、Remotion 最小脚手架与双平台封面生成器 [`examples/TechCoverTemplates.tsx`](./skills/editorial-video-studio/examples/TechCoverTemplates.tsx)；
   - H3 音频对口型提示词技能包 [`skills/h3-cinematic-prompt/SKILL.md`](./skills/h3-cinematic-prompt/SKILL.md)（6 文件 100% 一致）已同步入库；

@@ -4,6 +4,16 @@
 
 ---
 
+## 多风格技能包管理（冻结隔离规范）
+
+| 风格编号与包名 | 所在目录 | 状态 | 说明与打包归档 |
+| :--- | :--- | :-: | :--- |
+| **Style 01 · `icewhite-tech-studio-v1.0`（冰白科技编辑风）** | [`skills/editorial-video-studio/`](./skills/editorial-video-studio/SKILL.md) | **已定型冻结** | 24 文件完整定型版（含文案、K01–K22、让位分屏、双图丝滑滑块、手机大字、双平台科技封面）；独立归档包：[`releases/icewhite-tech-studio-v1.0.zip`](./releases/icewhite-tech-studio-v1.0.zip)（Git Tag `icewhite-tech-studio-v1.0`）。**严禁为做新画风修改本包！** |
+| **通用配套 · H3 对口型提示词技能** | [`skills/h3-cinematic-prompt/`](./skills/h3-cinematic-prompt/SKILL.md) | 稳定通用 | 音频 → 5 秒首尾衔接对口型提示词 TXT（所有画风共用） |
+| **Style 02+ · 后续新视频画面风格** | `skills/style-02-<新风格名>/` | 按需新建 | 以后要做新的视频画面风格，一律在 `skills/` 下**新建独立文件夹**，绝不改动 Style 01 |
+
+---
+
 ## 仓库目录
 
 | 文件 | 用途 |

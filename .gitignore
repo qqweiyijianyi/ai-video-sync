@@ -6,6 +6,7 @@
 *.m4a
 *.mp3
 *.zip
+!releases/*.zip
 *.png
 *.jpg
 *.jpeg

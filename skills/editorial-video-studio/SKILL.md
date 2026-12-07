@@ -9,7 +9,9 @@ description: >-
   publish copy, generates high-end tech covers, or measures UI coordinates via RapidOCR.
 ---
 
-# 冰白编辑风视频剪辑技能（editorial-video-studio）
+# 冰白科技编辑风视频剪辑技能（`icewhite-tech-studio-v1.0` · 稳定定型包）
+
+> **【定型冻结红线】**：本技能包官方命名 **`icewhite-tech-studio-v1.0`（风格 01：冰白科技编辑风）**，已完整定型并归档为 [`../../releases/icewhite-tech-studio-v1.0.zip`](../../releases/icewhite-tech-studio-v1.0.zip)（Git Tag `icewhite-tech-studio-v1.0`）。**后续如要开发新的视频画面风格，严禁修改本目录任何文件**，必须在仓库 `skills/` 下新建独立风格文件夹（如 `skills/style-02-<新风格>/`）！
 
 本技能将已跑通并定稿的 **EP03 标杆剪辑模板** 完整拆解为可复用、可迭代的工程化工作流，适用于「真人口播 + 软件/网页录屏 + 信息可视化卡片」类横屏（1920×1080 / 30fps）视频制作。
 
