@@ -769,3 +769,250 @@ export const VibeSubtitle: React.FC<{
     </div>
   );
 };
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Style 02 v2.2 三拍慢节奏交互组件包（配合 pace_audio_gaps.py 呼吸空隙使用）
+//   1) CardDropIntoBox     — 实体卡片抛物线丢入输入框 + 磁吸落锁光晕
+//   2) SlowTypewriterStage — 慢速逐字清晰输入 + 闪烁光标 + 末尾阅读停顿
+//   3) CursorClickButton   — 光标滑向按钮真实按压回弹 + 水波点击反馈
+// ══════════════════════════════════════════════════════════════════════════════
+
+/**
+ * V17：实体卡片抛物线丢入输入框（带 3D 旋转惯性 + 弹簧落锁 + 磁吸光圈）
+ */
+export const CardDropIntoBox: React.FC<{
+  title: string;
+  subtitle?: string;
+  badge?: string;
+  startFrame?: number;
+  accent?: string;
+  width?: number;
+}> = ({
+  title,
+  subtitle = "拖入对话框 · 自动装载",
+  badge = "SKILL",
+  startFrame = 0,
+  accent = "#2DD4BF",
+  width = 460,
+}) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const lf = frame - startFrame;
+  if (lf < 0) return null;
+
+  // 0..16f 抛物线飞落，14..26f 弹簧落锁定型
+  const flyP = interpolate(lf, [0, 16], [0, 1], { ...CL, easing: EASE_CINE });
+  const settle = spring({ frame: Math.max(0, lf - 12), fps, config: { damping: 14, stiffness: 240, mass: 0.7 } });
+  const tx = interpolate(flyP, [0, 1], [190, 0], CL);
+  // 二次抛物线拱起感
+  const ty = interpolate(flyP, [0, 1], [-170, 0], CL) - Math.sin(flyP * Math.PI) * 54;
+  const rot = interpolate(flyP, [0, 1], [-14, 0], CL);
+  const scale = interpolate(flyP, [0, 0.85, 1], [1.14, 0.96, 1.0], CL) * (0.96 + settle * 0.04);
+
+  // 落地磁吸光环（lf = 14..30）
+  const ringP = interpolate(lf, [14, 30], [0, 1], { ...CL, easing: EASE_CINE });
+  const ringOp = interpolate(ringP, [0, 0.2, 1], [0, 0.85, 0], CL);
+
+  return (
+    <div style={{ position: "relative", width, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+      {ringP > 0 && ringP < 1 && (
+        <div
+          style={{
+            position: "absolute",
+            inset: -10 - ringP * 28,
+            borderRadius: 24 + ringP * 12,
+            border: `2px solid ${accent}`,
+            opacity: ringOp,
+            boxShadow: `0 0 28px ${accent}66`,
+            pointerEvents: "none",
+          }}
+        />
+      )}
+      <div
+        style={{
+          width: "100%",
+          padding: "18px 24px",
+          borderRadius: 18,
+          background: "linear-gradient(155deg, #181C26 0%, #0E1016 100%)",
+          border: `2px solid ${accent}BB`,
+          boxShadow: `0 22px 54px rgba(0,0,0,0.75), 0 0 26px ${accent}33`,
+          display: "flex",
+          alignItems: "center",
+          gap: 16,
+          transform: `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(${scale})`,
+          opacity: interpolate(lf, [0, 4], [0, 1], CL),
+        }}
+      >
+        <div
+          style={{
+            padding: "8px 14px",
+            borderRadius: 10,
+            background: `${accent}24`,
+            border: `1px solid ${accent}88`,
+            fontFamily: OBSIDIAN_TOKENS.FONT_MONO,
+            fontSize: 18,
+            fontWeight: 900,
+            color: accent,
+            letterSpacing: 1,
+          }}
+        >
+          {badge}
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+          <div style={{ fontFamily: OBSIDIAN_TOKENS.FONT_SANS, fontSize: 26, fontWeight: 900, color: "#FFFFFF" }}>{title}</div>
+          <div style={{ fontFamily: OBSIDIAN_TOKENS.FONT_SANS, fontSize: 18, color: OBSIDIAN_TOKENS.inkMuted }}>{subtitle}</div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/**
+ * V18：慢速逐字清晰输入区（每字 3-4 帧，打完刻意停顿让手机观众读完每个字）
+ */
+export const SlowTypewriterStage: React.FC<{
+  text: string;
+  label?: string;
+  startFrame?: number;
+  framesPerChar?: number;
+  accent?: string;
+  width?: number;
+}> = ({
+  text,
+  label = "输入大白话要求",
+  startFrame = 0,
+  framesPerChar = 3,
+  accent = "#2DD4BF",
+  width = 760,
+}) => {
+  const frame = useCurrentFrame();
+  const lf = Math.max(0, frame - startFrame);
+  const chars = Array.from(text);
+  const shownCount = Math.min(chars.length, Math.floor(lf / Math.max(1, framesPerChar)));
+  const visible = chars.slice(0, shownCount).join("");
+  const isDone = shownCount >= chars.length;
+  const cursorVisible = Math.floor(frame / 10) % 2 === 0 || !isDone;
+
+  return (
+    <div
+      style={{
+        width,
+        padding: "24px 30px",
+        borderRadius: 20,
+        background: "linear-gradient(160deg, #131620 0%, #0A0C12 100%)",
+        border: `2px solid ${isDone ? accent : "rgba(255,255,255,0.18)"}`,
+        boxShadow: isDone ? `0 24px 60px rgba(0,0,0,0.82), 0 0 32px ${accent}2A` : "0 20px 50px rgba(0,0,0,0.75)",
+        display: "flex",
+        flexDirection: "column",
+        gap: 14,
+      }}
+    >
+      <div style={{ fontFamily: OBSIDIAN_TOKENS.FONT_MONO, fontSize: 18, color: OBSIDIAN_TOKENS.inkDim, letterSpacing: 1 }}>
+        {label}
+      </div>
+      <div
+        style={{
+          fontFamily: OBSIDIAN_TOKENS.FONT_SANS,
+          fontSize: 38,
+          fontWeight: 800,
+          color: "#F8FAFC",
+          lineHeight: 1.5,
+          minHeight: 58,
+        }}
+      >
+        {visible}
+        <span
+          style={{
+            display: "inline-block",
+            width: 3.5,
+            height: 38,
+            background: accent,
+            marginLeft: 5,
+            verticalAlign: "middle",
+            opacity: cursorVisible ? 1 : 0,
+            boxShadow: `0 0 12px ${accent}`,
+          }}
+        />
+      </div>
+    </div>
+  );
+};
+
+/**
+ * V19：光标滑向「生成」按钮真实按压回弹 + 水波扩散反馈
+ */
+export const CursorClickButton: React.FC<{
+  label?: string;
+  activeLabel?: string;
+  glideStartFrame?: number;
+  clickFrame?: number;
+  accent?: string;
+}> = ({
+  label = "点击生成",
+  activeLabel = "已开始生成",
+  glideStartFrame = 0,
+  clickFrame = 14,
+  accent = "#FBBF24",
+}) => {
+  const frame = useCurrentFrame();
+  const glideP = interpolate(frame, [glideStartFrame, clickFrame - 2], [0, 1], { ...CL, easing: EASE_CINE });
+  const pressScale = interpolate(frame, [clickFrame - 1, clickFrame + 2, clickFrame + 7], [1, 0.92, 1], CL);
+  const clicked = frame >= clickFrame;
+  const rippleP = interpolate(frame, [clickFrame, clickFrame + 16], [0, 1], { ...CL, easing: EASE_CINE });
+  const curX = interpolate(glideP, [0, 1], [110, 12], CL);
+  const curY = interpolate(glideP, [0, 1], [86, 16], CL);
+  const curOp = interpolate(frame, [glideStartFrame, glideStartFrame + 4], [0, 1], CL);
+
+  return (
+    <div style={{ position: "relative", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+      {rippleP > 0 && rippleP < 1 && (
+        <div
+          style={{
+            position: "absolute",
+            inset: -4 - rippleP * 26,
+            borderRadius: 20 + rippleP * 12,
+            border: `2.5px solid ${accent}`,
+            opacity: 1 - rippleP,
+            pointerEvents: "none",
+          }}
+        />
+      )}
+      <div
+        style={{
+          padding: "16px 42px",
+          borderRadius: 16,
+          background: clicked
+            ? `linear-gradient(135deg, ${accent} 0%, #D97706 100%)`
+            : "linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)",
+          boxShadow: clicked ? `0 0 36px ${accent}66` : "0 14px 34px rgba(37,99,235,0.45)",
+          fontFamily: OBSIDIAN_TOKENS.FONT_SANS,
+          fontSize: 30,
+          fontWeight: 900,
+          color: clicked ? "#090A0D" : "#FFFFFF",
+          letterSpacing: 2,
+          transform: `scale(${pressScale})`,
+        }}
+      >
+        {clicked ? activeLabel : label}
+      </div>
+
+      {/* 精致白色矢量指针 */}
+      <svg
+        width={42}
+        height={42}
+        viewBox="0 0 24 24"
+        style={{
+          position: "absolute",
+          left: "56%",
+          top: "52%",
+          transform: `translate(${curX}px, ${curY}px) scale(${pressScale})`,
+          opacity: curOp,
+          filter: "drop-shadow(0 6px 12px rgba(0,0,0,0.75))",
+          pointerEvents: "none",
+        }}
+      >
+        <path d="M4 2 L20 12 L13 14 L10 21 Z" fill="#FFFFFF" stroke="#0B0B0E" strokeWidth={1.6} strokeLinejoin="round" />
+      </svg>
+    </div>
+  );
+};
