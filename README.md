@@ -8,7 +8,8 @@
 
 | 文件 | 用途 |
 | :--- | :--- |
-| [`skills/editorial-video-studio/`](./skills/editorial-video-studio/SKILL.md) | **标准可复用剪辑技能包（单一真源，推荐直接加载）**：含 `SKILL.md`（11 条全局铁律）、6 份拆解参考文档（15 种转场 / K01–K21 高弹动效与让位分屏 / 组件布局与手机大字红线 / 音频与 16 处音效 / 素材清单 / 12 大避坑与质检）、5 个自动化脚本、最小可运行 Remotion 脚手架与示范源码 |
+| [`skills/editorial-video-studio/`](./skills/editorial-video-studio/SKILL.md) | **主剪辑技能包（单一真源，V5 成熟标准）**：含 `SKILL.md`（12 条全局铁律）、6 份拆解参考文档（15 种转场 / K01–K22 高弹动效与让位分屏、双图滑块 / 组件布局与手机大字红线 / 音频与 16 处音效 / 素材清单 / 13 大避坑与质检）、5 个自动化脚本、最小可运行 Remotion 脚手架与示范源码 |
+| [`skills/h3-cinematic-prompt/`](./skills/h3-cinematic-prompt/SKILL.md) | **H3 真人口播导演台提示词技能包（音频 → 5 秒首尾衔接对口型提示词）**：含 `SKILL.md` 与 5 份镜头/运镜/节奏/防串脸/声景参考手册，新对话发音频即可直接生成对口型提示词 TXT |
 | [`TEMPLATE_PLAYBOOK.md`](./TEMPLATE_PLAYBOOK.md) | **图 1 之后完整分步拆解与迭代手册**：从冷启动勘察、代码架构、踩坑修复到 3 轮审美进化与后续迭代改造速查表 |
 | [`WORKFLOW.md`](./WORKFLOW.md) | **核心制作流水线精简版**：6 步端到端剪辑流程、审美底线与 RapidOCR MCP 配置指南 |
 | [`VOICE_HABITS.md`](./VOICE_HABITS.md) | 个人课程口播语感与说话习惯标准（写稿唯一真源） |
