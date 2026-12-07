@@ -20,7 +20,7 @@ const MONO = '"Cascadia Code", "JetBrains Mono", Consolas, monospace';
 export const MOBILE_TYPE = {
   HERO_TITLE: 76,        // 主视觉冲击大标题（56–88px）
   SUBTITLE: 44,          // 底部口播主字幕（特粗，对标手机一秒扫清）
-  SUBTITLE_BOTTOM: 48,   // 主字幕距底像素（避开播放器进度条）
+  SUBTITLE_BOTTOM: 36,   // 主字幕距底像素（留足 ScreenCard 下沿呼吸距且避开底边）
   ANCHOR_TITLE: 38,      // 全屏状态大标牌主字（36–44px）
   CARD_BODY: 34,         // 让位分屏 / 要点卡正文（32–38px）
   FOCUS_TAG: 32,         // OCR 高亮框悬浮标注字（30–34px）
@@ -541,6 +541,8 @@ export const DualTogglePill: React.FC<{
       style={{
         position: "relative",
         display: "inline-flex",
+        alignSelf: "flex-start",
+        width: "fit-content",
         alignItems: "center",
         padding: isMobile ? 7 : 5,
         borderRadius: 999,
@@ -556,7 +558,7 @@ export const DualTogglePill: React.FC<{
           top: isMobile ? 7 : 5,
           bottom: isMobile ? 7 : 5,
           left: isMobile ? 7 : 5,
-          width: `calc(50% - ${isMobile ? 7 : 5}px)`,
+          width: isMobile ? 176 : 112,
           borderRadius: 999,
           background: "#2563EB",
           transform: `translateX(${clamped * 100}%)`,
@@ -570,6 +572,7 @@ export const DualTogglePill: React.FC<{
             style={{
               position: "relative",
               zIndex: 2,
+              flex: "0 0 auto",
               width: isMobile ? 176 : 112,
               textAlign: "center",
               padding: isMobile ? "12px 0" : "8px 0",
