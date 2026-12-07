@@ -15,6 +15,7 @@ description: >-
 ## 技能文件结构
 
 - **动效、缓动与全部 15 种转场公式**：[`references/transitions-and-motion.md`](./references/transitions-and-motion.md)
+- **高动感交互与文字排版 20 套公式库（K01–K20）**：[`references/kinetic-patterns.md`](./references/kinetic-patterns.md)
 - **布局几何、设计 Token、8 大组件与 10 类分镜原型**：[`references/components-and-layout.md`](./references/components-and-layout.md)
 - **素材目录契约清单与全帧内/防越界规格**：[`references/asset-manifest.md`](./references/asset-manifest.md)
 - **音频、BGM 情绪曲线、人声闪避与 16 处音效时刻表**：[`references/audio-and-sfx.md`](./references/audio-and-sfx.md)
@@ -25,6 +26,7 @@ description: >-
 - **FFmpeg 全帧内切片 / 人物圆框 / 末帧静图 / BT.709 转码脚本**：[`scripts/prep_media_clips.py`](./scripts/prep_media_clips.py)
 - **视觉验收联系表（5 秒初筛 / 50 帧预览 / 局部放大）脚本**：[`scripts/make_qc_grid.py`](./scripts/make_qc_grid.py)
 - **完整定稿示范源码（1814 行全量参考）**：[`examples/Ep03Remake140s.tsx`](./examples/Ep03Remake140s.tsx)
+- **可复用高弹动效引擎组件库（K01/K02/K06/K07/K09/K10/K12/K13）**：[`examples/KineticKit.tsx`](./examples/KineticKit.tsx)
 - **配套字幕数据样例（`Ep03CaptionCue` / `EP03_FULL_CAPTIONS`）**：[`examples/data/ep03FullCaptions.ts`](./examples/data/ep03FullCaptions.ts)
 - **可独立跑通的 Remotion 最小工程配置（`package.json` / `remotion.config.ts` / `tsconfig.json` / `src/index.ts` / `src/Root.tsx`）**：[`examples/starter/`](./examples/starter/)
 
