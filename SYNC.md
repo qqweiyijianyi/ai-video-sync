@@ -6,6 +6,9 @@
 
 ## 1. 当前最新定型（2026-12-07 V4 旗舰标准收口 · 新对话开箱即用）
 
+- **comfyui99.com 纯前端视觉升级与「AI应用」体系定型（2026-12-07）**：
+  - 完整归档规范与上新发料模板已入库：[`WEBSITE_FRONTEND_GUIDE.md`](./WEBSITE_FRONTEND_GUIDE.md)（零触碰后端 `.cjs`）；
+  - 顶部导航统一为 **「工作流 / 导演台 / AI应用」** 三入口 + `232px` 紧凑竖排直选下拉 + 点击直达整页；「AI应用」已上线 `SeedTTS 3`（中性「官网入口」+ 暖红高转化配套技能卡 + 三平台视频教学位），并预留 `AI应用技能` 隐藏分类与 `purchaseId` 支付宝/夸克自动解锁直连钩子（31 项单测与订单弹窗全绿）。
 - **Style 02 全新独立画风入库（`style-02-obsidian-vibe` · 暗调无限画布 × 电影视觉散文）**：
   - 独立目录 [`skills/style-02-obsidian-vibe/`](./skills/style-02-obsidian-vibe/SKILL.md)（零触碰 Style 01）：含 30fps 逐帧拆解 `V01–V16` 公式手册、深炭黑与宋体双字体规范、可复用 `ObsidianVibeKit.tsx` 动效引擎与 3:4 竖屏 `Style02Showcase15s.tsx` 示范工程（已实渲 6 帧验图通过，Git Tag `style-02-obsidian-vibe-v1.0`）。
 - **Style 01 正式命名打包冻结（`icewhite-tech-studio-v1.0` · 冰白科技编辑风）**：
