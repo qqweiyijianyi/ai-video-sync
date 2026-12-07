@@ -1,11 +1,12 @@
 ---
 name: editorial-video-studio
 description: >-
-  End-to-end Remotion video editing skill for talking-head + screen-recording tech tutorials
-  and AI workflow showcases (V5 mobile-readable ice-white 3D editorial aesthetic with K01-K22
-  KineticKit, SplitStageZoomAside, and ImageCompareSlider). Activate immediately when the user
-  says "开始剪辑" / "剪辑视频" / "按技能剪辑", edits a new episode from raw audio/screen/presenter
-  tracks + before/after compare images, measures UI coordinates via RapidOCR, or renders with QC.
+  End-to-end Remotion video editing, copywriting, and tech cover design skill for talking-head
+  + screen-recording AI tutorials (V5 mobile-readable ice-white 3D editorial aesthetic with
+  K01-K22 KineticKit, SplitStageZoomAside, ImageCompareSlider, and 3:4 / 16:9 TechCoverTemplates).
+  Activate immediately when the user says "做新视频" / "写文案" / "开始剪辑" / "做封面" / "定稿",
+  edits a new episode from raw tracks + before/after compare images, writes Bilibili/Douyin/XHS
+  publish copy, generates high-end tech covers, or measures UI coordinates via RapidOCR.
 ---
 
 # 冰白编辑风视频剪辑技能（editorial-video-studio）
@@ -20,6 +21,7 @@ description: >-
 - **素材目录契约清单与全帧内/防越界规格**：[`references/asset-manifest.md`](./references/asset-manifest.md)
 - **音频、BGM 情绪曲线、人声闪避与 16 处音效时刻表**：[`references/audio-and-sfx.md`](./references/audio-and-sfx.md)
 - **FFmpeg / RapidOCR 命令库、50 帧验收流程与避坑指南**：[`references/qc-and-pitfalls.md`](./references/qc-and-pitfalls.md)
+- **口播文案、三平台发布文案与双尺寸科技风封面规范**：[`references/copywriting-and-covers.md`](./references/copywriting-and-covers.md)
 - **本地 RapidOCR UI 坐标定位与校验脚本/MCP**：[`scripts/rapidocr_mcp_server.py`](./scripts/rapidocr_mcp_server.py)
 - **4 层广播级音轨自动混音脚本**：[`scripts/build_audio_mix.py`](./scripts/build_audio_mix.py)
 - **Whisper 转录 JSON → Remotion 字幕 TS 生成与自检脚本**：[`scripts/build_captions.py`](./scripts/build_captions.py)
@@ -81,5 +83,5 @@ description: >-
 ### 阶段 5｜母版渲染、BT.709 转码与终检
 执行 `--crf=15` 母版渲染，再用 FFmpeg 转码为平台发布标准（`yuv420p` / `bt709` / `High@L4.1` / `CRF 16` / `AAC 192k 48kHz` / `+faststart`）；对最终 MP4 抽关键标注帧与局部放大裁切图逐张核验零偏移后交付。
 
-### 阶段 6｜同步归档与迭代沉淀
-成片定稿后更新台账记录；若本轮迭代出了更优的组件或转场手法，直接回写本技能的 `references/` 与 `examples/` 并推送远程仓库。
+### 阶段 6｜发布文案、双平台科技风封面与同步归档
+成片定稿后，按 [`references/copywriting-and-covers.md`](./references/copywriting-and-covers.md) 交付 B站/抖音/小红书真实准确的发布文案（严禁夸大分辨率等技术参数）并写入 `EPXX_制作全案.md`；当用户需要封面（或发「做封面」）时，调用 [`examples/TechCoverTemplates.tsx`](./examples/TechCoverTemplates.tsx) 一键输出 **抖音/小红书 `3:4`（`1080×1440`）** 与 **B站 `16:9`（`1920×1080`）** 暗调/冰白双皮肤 PNG 并逐张肉眼审图；最后清理本期临时切片与缓存、更新跨期台账并推送远程仓库。

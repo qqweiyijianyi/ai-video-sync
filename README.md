@@ -8,7 +8,7 @@
 
 | 文件 | 用途 |
 | :--- | :--- |
-| [`skills/editorial-video-studio/`](./skills/editorial-video-studio/SKILL.md) | **主剪辑技能包（单一真源，V5 成熟标准）**：含 `SKILL.md`（12 条全局铁律）、6 份拆解参考文档（15 种转场 / K01–K22 高弹动效与让位分屏、双图滑块 / 组件布局与手机大字红线 / 音频与 16 处音效 / 素材清单 / 13 大避坑与质检）、5 个自动化脚本、最小可运行 Remotion 脚手架与示范源码 |
+| [`skills/editorial-video-studio/`](./skills/editorial-video-studio/SKILL.md) | **主剪辑、文案与封面技能包（单一真源，V5 成熟标准）**：含 `SKILL.md`（12 条全局铁律）、7 份拆解参考文档（15 种转场 / K01–K22 高弹动效与让位分屏、双图滑块 / 组件布局与手机大字红线 / 音频与 16 处音效 / 素材清单 / 13 大避坑与质检 / **口播与三平台发布文案 + 双平台科技风封面规范**）、5 个自动化脚本、Remotion 启动脚手架与完整示范源码 |
 | [`skills/h3-cinematic-prompt/`](./skills/h3-cinematic-prompt/SKILL.md) | **H3 真人口播导演台提示词技能包（音频 → 5 秒首尾衔接对口型提示词）**：含 `SKILL.md` 与 5 份镜头/运镜/节奏/防串脸/声景参考手册，新对话发音频即可直接生成对口型提示词 TXT |
 | [`TEMPLATE_PLAYBOOK.md`](./TEMPLATE_PLAYBOOK.md) | **图 1 之后完整分步拆解与迭代手册**：从冷启动勘察、代码架构、踩坑修复到 3 轮审美进化与后续迭代改造速查表 |
 | [`WORKFLOW.md`](./WORKFLOW.md) | **核心制作流水线精简版**：6 步端到端剪辑流程、审美底线与 RapidOCR MCP 配置指南 |
@@ -17,7 +17,8 @@
 | [`EPISODE_LOG.md`](./EPISODE_LOG.md) | 跨期制作台账与避坑记录 |
 | [`skills/editorial-video-studio/scripts/rapidocr_mcp_server.py`](./skills/editorial-video-studio/scripts/rapidocr_mcp_server.py) | 本地零付费 API 的 RapidOCR UI 坐标测绘与框选自动校验 MCP 服务（单一真源） |
 | [`skills/editorial-video-studio/examples/Ep03MobileV4_140s.tsx`](./skills/editorial-video-studio/examples/Ep03MobileV4_140s.tsx) | **最新 V4 旗舰示范工程（推荐主参考）**：手机+电脑大字排版（`MOBILE_TYPE`）、`K21 SplitStageZoomAside` 录屏让位分屏、真人分拍换屏、全 `<Clip>` 尾帧加固与逐句实时互动 |
-| [`skills/editorial-video-studio/examples/KineticKit.tsx`](./skills/editorial-video-studio/examples/KineticKit.tsx) | **可复用高弹动效与手机大字引擎**：导出 `MOBILE_TYPE`、`SplitStageZoomAside`、`MobileAnchorCard`、`StampSlam`、`LiquidChapterBanner`、`RedCrossSlash`、`TranslateStrikeCard`、`ParabolicFlyTile`、`DualTogglePill`、`CountRoll` |
+| [`skills/editorial-video-studio/examples/KineticKit.tsx`](./skills/editorial-video-studio/examples/KineticKit.tsx) | **可复用高弹动效与手机大字引擎**：导出 `MOBILE_TYPE`、`SplitStageZoomAside`、`MobileAnchorCard`、`ImageCompareSlider`、`StampSlam`、`LiquidChapterBanner`、`RedCrossSlash`、`TranslateStrikeCard`、`ParabolicFlyTile`、`DualTogglePill`、`CountRoll` |
+| [`skills/editorial-video-studio/examples/TechCoverTemplates.tsx`](./skills/editorial-video-studio/examples/TechCoverTemplates.tsx) | **高级留白科技风双平台封面生成器**：一键出 **抖音/小红书 `3:4`（`1080×1440`）** 与 **B站 `16:9`（`1920×1080`）** 深曜石暗调 / 冰白科技亮调双皮肤高清 PNG |
 | [`skills/editorial-video-studio/examples/Ep03Remake140s.tsx`](./skills/editorial-video-studio/examples/Ep03Remake140s.tsx) | EP03 冰白编辑风经典基础示范工程（Remotion + TypeScript） |
 | [`skills/editorial-video-studio/examples/starter/`](./skills/editorial-video-studio/examples/starter/package.json) | 最小可运行 Remotion 启动脚手架（`package.json` / `remotion.config.ts` / `tsconfig.json` / `src/Root.tsx`） |
 

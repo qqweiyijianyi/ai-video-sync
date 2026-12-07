@@ -7,7 +7,8 @@
 ## 1. 当前最新定型（2026-12-07 V4 旗舰标准收口 · 新对话开箱即用）
 
 - **全套调试规则与组件已全局固化（单一真源）**：
-  - 主剪辑技能包 [`skills/editorial-video-studio/SKILL.md`](./skills/editorial-video-studio/SKILL.md) 已同步至本地工作区 `.agents/skills/editorial-video-studio/`（22 文件 100% 字节一致），内置 **6 份参考规范**（含 `K01–K21` 高弹动效公式库、11 条全局铁律、12 大避坑指南）、**5 个自动化脚本**（已修复 `mcp 2.x` 兼容的 `rapidocr_mcp_server.py` / `prep_media_clips.py` / `build_captions.py` / `build_audio_mix.py` / `make_qc_grid.py`）与 Remotion 最小脚手架；
+  - 主剪辑、文案与封面技能包 [`skills/editorial-video-studio/SKILL.md`](./skills/editorial-video-studio/SKILL.md) 已同步至本地工作区 `.agents/skills/editorial-video-studio/`（24 文件 100% 字节一致），内置 **7 份参考规范**（含 `K01–K22` 高弹动效与双图丝滑滑块、12 条全局铁律、13 大避坑指南、**口播/三平台发布文案与科技风封面规范** [`references/copywriting-and-covers.md`](./skills/editorial-video-studio/references/copywriting-and-covers.md)）、**5 个自动化脚本**、Remotion 最小脚手架与双平台封面生成器 [`examples/TechCoverTemplates.tsx`](./skills/editorial-video-studio/examples/TechCoverTemplates.tsx)；
+  - H3 音频对口型提示词技能包 [`skills/h3-cinematic-prompt/SKILL.md`](./skills/h3-cinematic-prompt/SKILL.md)（6 文件 100% 一致）已同步入库；
   - 通用动效与手机大字引擎 [`skills/editorial-video-studio/examples/KineticKit.tsx`](./skills/editorial-video-studio/examples/KineticKit.tsx)（同步至 `remotion-app/src/components/KineticKit.tsx`）内置即插即用原语：`MOBILE_TYPE`（主字幕 `44px` / 可读中文 `≥32px` / 底部 `160px` 禁区）、`SplitStageZoomAside`（`K21` 框选 → 缩至 58% 靠左 → 右侧冰白大字 → 回弹）、`MobileAnchorCard`、`StampSlam`、`LiquidChapterBanner`、`RedCrossSlash`、`TranslateStrikeCard`、`ParabolicFlyTile`、`DualTogglePill`、`CountRoll`；
   - 最新旗舰示范源码：[`skills/editorial-video-studio/examples/Ep03MobileV4_140s.tsx`](./skills/editorial-video-studio/examples/Ep03MobileV4_140s.tsx)；
   - 全局防坑硬规已全部写入 `AGENTS.md` 与 `WORKFLOW.md`：全切片 `[FIRST]+[LAST]` 首尾帧审核、录屏多要点必用 `SplitStageZoomAside`、手机+电脑大字红线 + `390px` 缩略自检、真人页分拍换屏禁缩 `<600px` 模糊软件图、**同屏左右零复读铁律**。
