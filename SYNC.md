@@ -4,13 +4,17 @@
 
 ---
 
-## 1. 当前最新定型（2026-12-07 V4 旗舰标准收口 · 新对话开箱即用）
+## 1. 当前最新定型（2026-12-08 三风格隔离定型 · 新对话开箱即用）
 
+- **Style 03 全新独立画风入库（`style-03-kinetic-explainer-v1.0` · 冰白高动感小剧场教学风）**：
+  - 独立目录 [`skills/style-03-kinetic-explainer/`](./skills/style-03-kinetic-explainer/SKILL.md)（与冻结的 Style 01 及暗黑 Style 02 彻底隔离、零跨包依赖）；
+  - 核心标准：**「空间做减法（单焦点 + 70% 冰白留白 + 左侧极淡目录 + 3–7 字行动胶囊）× 时间做加法（每 1–3 秒物理因果小剧场 `E01–E09` + 5 画型交替呼吸 + 限量 56%–60% 柔和聚光灯 + 无白边镜头钳位 + 全幅深炭黑原声反转 + 12 道烟花星爆尾屏）」**；
+  - 配套独立组件引擎 [`KineticExplainerKit.tsx`](./skills/style-03-kinetic-explainer/examples/KineticExplainerKit.tsx)、30s 实渲示范 [`SeedTtsKinetic30sV2.tsx`](./skills/style-03-kinetic-explainer/examples/SeedTtsKinetic30sV2.tsx)（`1920×1080 / 30fps / 全项 BT.709 / -15.2 LUFS / 12 帧终检零白边通过`）、防抢嘴气口脚本 [`pace_audio_gaps.py`](./skills/style-03-kinetic-explainer/scripts/pace_audio_gaps.py) 与独立归档包 [`releases/style-03-kinetic-explainer-v1.0.zip`](./releases/style-03-kinetic-explainer-v1.0.zip)（Git Tag `style-03-kinetic-explainer-v1.0`）。
+- **Style 02 定型升级至 `v2.3`（`style-02-obsidian-vibe` · 纯平超清一镜到底 × 以画定气口防抢嘴）**：
+  - 独立目录 [`skills/style-02-obsidian-vibe/`](./skills/style-02-obsidian-vibe/SKILL.md)（零触碰 Style 01）：默认纯平超清 `1080×1440`（零鱼眼）、内置 `pace_audio_gaps.py --plan --auto-pace` 防抢嘴审计与三拍慢交互组件（归档包 [`releases/style-02-obsidian-vibe-v2.3.zip`](./releases/style-02-obsidian-vibe-v2.3.zip)，Git Tag `style-02-obsidian-vibe-v2.3`）。
 - **comfyui99.com 纯前端视觉升级与「AI应用」体系定型（2026-12-07）**：
   - 完整归档规范与上新发料模板已入库：[`WEBSITE_FRONTEND_GUIDE.md`](./WEBSITE_FRONTEND_GUIDE.md)（零触碰后端 `.cjs`）；
   - 顶部导航统一为 **「工作流 / 导演台 / AI应用」** 三入口 + `232px` 紧凑竖排直选下拉 + 点击直达整页；「AI应用」已上线 `SeedTTS 3`（中性「官网入口」+ 暖红高转化配套技能卡 + 三平台视频教学位），并预留 `AI应用技能` 隐藏分类与 `purchaseId` 支付宝/夸克自动解锁直连钩子（31 项单测与订单弹窗全绿）。
-- **Style 02 全新独立画风入库（`style-02-obsidian-vibe` · 暗调无限画布 × 电影视觉散文）**：
-  - 独立目录 [`skills/style-02-obsidian-vibe/`](./skills/style-02-obsidian-vibe/SKILL.md)（零触碰 Style 01）：含 30fps 逐帧拆解 `V01–V16` 公式手册、深炭黑与宋体双字体规范、可复用 `ObsidianVibeKit.tsx` 动效引擎与 3:4 竖屏 `Style02Showcase15s.tsx` 示范工程（已实渲 6 帧验图通过，Git Tag `style-02-obsidian-vibe-v1.0`）。
 - **Style 01 正式命名打包冻结（`icewhite-tech-studio-v1.0` · 冰白科技编辑风）**：
   - 独立压缩归档包已生成并上传仓库：[`releases/icewhite-tech-studio-v1.0.zip`](./releases/icewhite-tech-studio-v1.0.zip)（同时打上只读 Git Tag `icewhite-tech-studio-v1.0`）；
   - **多画风隔离铁律生效**：`skills/editorial-video-studio/` 作为风格 01 稳定定型包已冻结，**以后要做新的视频画面风格一律在 `skills/` 下新建独立文件夹（如 `skills/style-02-<新风格>/`）**，绝不覆盖或修改本包！

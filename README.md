@@ -10,8 +10,9 @@
 | :--- | :--- | :-: | :--- |
 | **Style 01 · `icewhite-tech-studio-v1.0`（冰白科技编辑风）** | [`skills/editorial-video-studio/`](./skills/editorial-video-studio/SKILL.md) | **已定型冻结** | 24 文件完整定型版（含文案、K01–K22、让位分屏、双图丝滑滑块、手机大字、双平台科技封面）；独立归档包：[`releases/icewhite-tech-studio-v1.0.zip`](./releases/icewhite-tech-studio-v1.0.zip)（Git Tag `icewhite-tech-studio-v1.0`）。**严禁为做新画风修改本包！** |
 | **Style 02 · `style-02-obsidian-vibe-v2.3`（纯平超清一镜到底 × 以画定气口防抢嘴）** | [`skills/style-02-obsidian-vibe/`](./skills/style-02-obsidian-vibe/SKILL.md) | **v2.3 实测就绪** | 王炸 `3:4` 竖屏（`1080×1440` 默认纯平无鱼眼超清直出）：含**以画定气口防抢嘴自动审计与一键暂停补空脚本（`pace_audio_gaps.py --plan --auto-pace`，画面慢时自动暂停音频等画面出稳再进下一句，绝不抢嘴）**、三拍慢交互组件（卡片丢入 `CardDropIntoBox` → 慢打字停顿 `SlowTypewriterStage` → 光标点击 `CursorClickButton`）、`5400×3400` 真·一镜到底连续 3D 摄像机、1:1 像素 OCR `2.5×` 贴脸放大与 `01:20` 暗黑巨字节点卡；独立归档包：[`releases/style-02-obsidian-vibe-v2.3.zip`](./releases/style-02-obsidian-vibe-v2.3.zip)（Git Tag `style-02-obsidian-vibe-v2.3`），与 Style 01 彻底隔离 |
+| **Style 03 · `style-03-kinetic-explainer-v1.0`（冰白高动感小剧场教学风）** | [`skills/style-03-kinetic-explainer/`](./skills/style-03-kinetic-explainer/SKILL.md) | **v1.0 实测就绪** | `16:9` 冰白高留白教学标准（`1920×1080`）：**空间做减法（单焦点 + 70% 留白 + 左侧极淡目录 + 3–7 字行动胶囊）× 时间做加法（每 1–3 秒物理状态翻转小剧场 `E01–E09` + 5 画型交替呼吸 + 限量柔和聚光灯 + 无白边镜头钳位 + 全幅深炭黑原声高潮 + 12 道烟花收藏尾屏）**；内置 `KineticExplainerKit.tsx`、`SeedTtsKinetic30sV2.tsx` 与 `pace_audio_gaps.py`；独立归档包：[`releases/style-03-kinetic-explainer-v1.0.zip`](./releases/style-03-kinetic-explainer-v1.0.zip)（Git Tag `style-03-kinetic-explainer-v1.0`），与 Style 01 / 02 彻底隔离 |
 | **通用配套 · H3 对口型提示词技能** | [`skills/h3-cinematic-prompt/`](./skills/h3-cinematic-prompt/SKILL.md) | 稳定通用 | 音频 → 5 秒首尾衔接对口型提示词 TXT（所有画风共用） |
-| **Style 03+ · 后续新视频画面风格** | `skills/style-03-<新风格名>/` | 按需新建 | 以后要做新的视频画面风格，一律在 `skills/` 下**新建独立文件夹**，绝不改动 Style 01 / 02 |
+| **Style 04+ · 后续新视频画面风格** | `skills/style-04-<新风格名>/` | 按需新建 | 以后要做新的视频画面风格，一律在 `skills/` 下**新建独立文件夹**，绝不改动 Style 01 / 02 / 03 |
 
 ---
 
@@ -38,7 +39,8 @@
 ## 直读 Raw 地址
 
 - **剪辑技能主入口（Style 01 · 冰白实操冻结版）**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/skills/editorial-video-studio/SKILL.md`
-- **风格 02 技能主入口（v2.0 · 一镜到底 14mm 鱼眼）**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/skills/style-02-obsidian-vibe/SKILL.md`
+- **风格 02 技能主入口（v2.3 · 纯平超清一镜到底 × 防抢嘴）**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/skills/style-02-obsidian-vibe/SKILL.md`
+- **风格 03 技能主入口（v1.0 · 冰白高动感小剧场教学风）**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/skills/style-03-kinetic-explainer/SKILL.md`
 - **模板分步拆解与迭代手册**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/TEMPLATE_PLAYBOOK.md`
 - **工作流总规范**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/WORKFLOW.md`
 - **口播语感标准**：`https://raw.githubusercontent.com/qqweiyijianyi/ai-video-sync/main/VOICE_HABITS.md`
