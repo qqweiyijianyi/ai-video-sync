@@ -4,8 +4,16 @@
 
 ---
 
-## 1. 当前最新定型（2026-12-08 EP04 真·一镜到底完结 + Style 02 v2.4 与发布铁律入库）
+## 1. 当前最新定型（2026-12-10 EP05 完结 + Style 02 `v2.7` 全片全局视觉与 CDP 真录屏入库）
 
+- **Style 02 实战升级至 `v2.7`（全片全局适用，涵盖开场 / 讲解 / 工作流 / 网页 / 对比 / 收尾所有段落）**：
+  - 独立目录 [`skills/style-02-obsidian-vibe/`](./skills/style-02-obsidian-vibe/SKILL.md)（零触碰冻结的 Style 01）：
+  - **CDP 无光标真录屏 + 0.1px DOM 精确导轨**：新增 [`scripts/record_web_oneshot.mjs`](./skills/style-02-obsidian-vibe/scripts/record_web_oneshot.mjs)，隐藏系统真鼠标并直接读取网页 `getBoundingClientRect()` 真实边框，输出 30fps CFR 无光标实操视频 + `dom_events.json`；
+  - **全片统一悬浮玻璃屏 + 丝滑物理假鼠标 + 2px 零遮字贴边框**：新增标杆示范 [`examples/CdpWebDemo.tsx`](./skills/style-02-obsidian-vibe/examples/CdpWebDemo.tsx)，清空上下杂乱大字与常驻多卡，注意力 100% 锁死正中央双层液态玻璃屏；鼠标全程常驻不隐身、0.50s–0.80s 阻尼慢移带光轨 + 0 帧误差点击微星芒；
+  - **全片「60%–70% 稳拍不头晕 + 1–2 次核心爬坡大招跟拍爆发」**：平时水平 `0°` 稳拍 + `-LightFisheye` 保清晰；仅在全片核心向上爬升爽点（如 `5s → 45s` 拉满）触发 `2.28×` 微距贴身跟拍、聚光压暗、递增爬坡微颤、撞线电影微震、金粉粒子与白金扫光双环；
+  - **全片 VisionOS 零复读增量水晶浮卡 + 1px 动态引线**：同一时间最多浮 1 张高透水晶卡紧贴焦点空白处，**严禁抄写画面已有字当复读机**（仅核心爬坡数值允许强化），只补行业对比 / 人话玩法 / 通用场景与省积分技巧（副标 ≤14 字），且**全片严禁出现任何第三方 APP 名称**；
+  - 归档包 [`releases/style-02-obsidian-vibe-v2.7.zip`](./releases/style-02-obsidian-vibe-v2.7.zip)，Git Tag `style-02-obsidian-vibe-v2.7`。
+- **EP05《HappyWan 45 秒视频模型实战》成片、三平台封面/文案与对比样片全部完成**：已记入 [`EPISODE_LOG.md`](./EPISODE_LOG.md)（含插播样片 1.000× 原速纯原音静音 BGM 铁律、逐字符标题字数核验及 CDP 真录屏终极定版样片）。
 - **EP04《Seed TTS 3.0 情绪配音 + AI 技能实战》正式定稿交付（双版保留 + 三平台封面文案全套就绪）**：
   - 全新旗舰终版：`EP04_SeedTTS3_真一镜到底终极版_14mm鱼眼3x4.mp4`（`1080×1440 / 30fps / 295.93s / BT.709 / 235.83 MB / -15.2 LUFS / -2.0 dBFS`）与高燃切镜版 `EP04_SeedTTS3_全片高燃重制_14mm鱼眼3x4.mp4`（`218.83 MB`）双版并存；三平台无第三方 App 名高清封面（小红书 3:4 / B站 16:9 / 抖音 3:4）与极简发布文案已定稿归档至 `EP04_SeedTTS3_配音技能实战\封面与文案\`。
 - **Style 02 实战升级至 `v2.4`（`style-02-obsidian-vibe` · 3D 连续空间真·一镜到底 × 爆发弹字 × 14mm 强鱼眼与真实截图微距）**：
@@ -18,7 +26,7 @@
   - 独立目录 [`skills/style-03-kinetic-explainer/`](./skills/style-03-kinetic-explainer/SKILL.md)（与冻结的 Style 01 及暗黑 Style 02 彻底隔离、零跨包依赖）；
   - 核心标准：**「空间做减法（单焦点 + 70% 冰白留白 + 左侧极淡目录 + 3–7 字行动胶囊）× 时间做加法（每 1–3 秒物理因果小剧场 `E01–E09` + 5 画型交替呼吸 + 限量 56%–60% 柔和聚光灯 + 无白边镜头钳位 + 全幅深炭黑原声反转 + 12 道烟花星爆尾屏）」**；
   - 配套独立组件引擎 [`KineticExplainerKit.tsx`](./skills/style-03-kinetic-explainer/examples/KineticExplainerKit.tsx)、30s 实渲示范 [`SeedTtsKinetic30sV2.tsx`](./skills/style-03-kinetic-explainer/examples/SeedTtsKinetic30sV2.tsx)（`1920×1080 / 30fps / 全项 BT.709 / -15.2 LUFS / 12 帧终检零白边通过`）、防抢嘴气口脚本 [`pace_audio_gaps.py`](./skills/style-03-kinetic-explainer/scripts/pace_audio_gaps.py) 与独立归档包 [`releases/style-03-kinetic-explainer-v1.0.zip`](./releases/style-03-kinetic-explainer-v1.0.zip)（Git Tag `style-03-kinetic-explainer-v1.0`）。
-- **Style 02 历史版本归档**：`v2.3` 保留于 [`releases/style-02-obsidian-vibe-v2.3.zip`](./releases/style-02-obsidian-vibe-v2.3.zip)，当前主力请直接用上方 `v2.4`。
+- **Style 02 历史版本归档**：`v2.3` 与 `v2.4` 保留于 `releases/`，当前主力请直接用上方 `v2.7`。
 - **comfyui99.com 纯前端视觉升级与「AI应用」体系定型（2026-12-07）**：
   - 完整归档规范与上新发料模板已入库：[`WEBSITE_FRONTEND_GUIDE.md`](./WEBSITE_FRONTEND_GUIDE.md)（零触碰后端 `.cjs`）；
   - 顶部导航统一为 **「工作流 / 导演台 / AI应用」** 三入口 + `232px` 紧凑竖排直选下拉 + 点击直达整页；「AI应用」已上线 `SeedTTS 3`（中性「官网入口」+ 暖红高转化配套技能卡 + 三平台视频教学位），并预留 `AI应用技能` 隐藏分类与 `purchaseId` 支付宝/夸克自动解锁直连钩子（31 项单测与订单弹窗全绿）。
