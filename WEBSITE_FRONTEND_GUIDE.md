@@ -12,7 +12,7 @@
    - 收费配套技能转化卡采用**暖红高转化主视觉**（顶红橙特惠横幅 + 醒目大号现价 + 划线原价 + 立减标签 + 暖红抢购按钮 + 支付宝安全支付提示），**禁用暗黑/黑底收费卡片**；
    - **零卡顿性能铁律**：禁用 `backdrop-filter: blur(...)` 与重排动画，仅用 GPU 合成 `transform` / `opacity`，并完整保留 `@media (prefers-reduced-motion: reduce)` 降级。
 2. **三入口统一导航（`工作流` / `导演台` / `AI应用`）**：
-   - 三个按钮全部统一为 **`232px` 紧凑单列向下直选列表**，贴在各自按钮正下方展开，无重复顶栏，底部留统一「查看全部 →」；
+   - 三个按钮全部统一为 **`252px` 紧凑单列向下直选列表**（`252px` 确保长名称如 `H3高质量导演台（低显存加速版）` 完整显示不截断，配 `5px` 细透明滚动条），贴在各自按钮正下方展开，无重复顶栏，底部留统一「查看全部 →」；
    - **电脑端**：悬停即见内容并可一步直选子项，直接点击顶部按钮本身直达整页；**手机端**：轻触展开菜单，零横向溢出；
    - **禁止丑陋色块与杂色标签堆砌**：下拉内统一使用和全站同款的细线矢量图标与干净文字排版，绝不放 `S3 / AI` 大色块或红黄灰胶囊堆叠。
 3. **第三方官网中性标注铁律**：
@@ -20,6 +20,12 @@
    - 左侧官网卡片默认中性文案为 **`官网入口`** / **`进入官方网站 ↗`**，由站长实测后再决定是否在 `dist/ai-apps.json` 里填写 `siteTag` / `siteCta`。
 4. **首页留白与原有核心区保护**：
    - 首页视觉居中 + 页脚贴底对齐，保留原有搜索栏、3 张服务卡与 `#home-feedback-panel` 学员反馈弹窗不被破坏。
+5. **支付宝付款二维码防裁切铁律（2026-12-13 固化 · 严禁再犯）**：
+   - 后端 `qrPayMode=4, qrcodeWidth=200` 在真实支付宝页面中带有内部边距与行高余量（实际约 `206–220px`）。**严禁把 `.order-qr iframe` 缩到 `≤216px`（如 `202×202`）或再套内边框/内边距**，否则会在 Windows 高 DPI 浏览器里触发横竖滚动条并裁掉二维码边角，直接导致用户扫不了码、付不了款！
+   - 固定规范：`.order-qr` 用纯白底，`iframe` 保持**无边框、无阴影、无内边距**（`border: 0; padding: 0; box-shadow: none; background: #fff; overflow: hidden;`），宽高严格 **`>= 224px × 224px`**，保证任意缩放下零滚动条且二维码四角 100% 完整可扫。
+   - 每次改动 `account-library.css` 后，必须实测高 DPI（如 225%）下 `iframe` 内 `scrollWidth <= clientWidth` 且 `scrollHeight <= clientHeight` 并跑通 `check-order-dialog.cjs`。
+6. **手机端夸克领取兜底铁律**：
+   - 凡接入 `quark-claim.js` 免费领取按钮的自定义详情页（如 `dist/plugin-bundles.json` 驱动的双卡页），必须在卡片外侧保留 `<p class="quark-feedback" role="status" aria-live="polite"></p>`（空时 `:empty { display: none }` 不占空间），防止手机 Safari 或微信/抖音内置浏览器拦截 `window.open` 时失去可点击的兜底领取链接。
 
 ---
 
@@ -32,9 +38,10 @@
 | `dist/workflow-selector.js` | 修改 | 三按钮统一的 `232px` 紧凑竖排下拉直选、单开互斥、电脑直点跳页与手机轻触展开 |
 | `dist/ui-polish.css` | 新增 | 首页居中与贴底页脚、统一精简下拉样式、「AI应用」双卡转化页与视频教学区、移动端零溢出修正 |
 | `dist/ui-polish.js` | 新增 | 轻量交互润色脚本 |
-| `dist/ai-apps.json` | 新增 | 纯前端「AI应用」配置文件（当前已上线 `SeedTTS 3`） |
+| `dist/ai-apps.json` | 新增 | 纯前端「AI应用」配置文件（当前已上线 `SeedTTS 3`、`HappyWan`） |
+| `dist/plugin-bundles.json` | 新增 | 导演台插件双卡详情配置（免费插件 + ¥9.9 配套技能/视频/模型整合包 + ¥99 一对一远程部署大卡，当前已上线 `H3高质量导演台（低显存加速版）`） |
 | `dist/wechat-login.css` | 修改 | 登录与账号菜单视觉细节优化 |
-| `dist/account-library.css` | 修改 | 账号收藏/订单/资源列表细节对齐 |
+| `dist/account-library.css` | 修改 | 账号收藏/订单/资源列表对齐，及 `.order-qr iframe` `224×224` 无内框防滚动条二维码规范 |
 
 > **改前备份目录**（仅本机）：`D:\网站\ui-previews\2026-12-07-backup-before-polish\`
 
