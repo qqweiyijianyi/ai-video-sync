@@ -4,7 +4,13 @@
 
 ---
 
-## 1. 当前最新定型（2026-12-10 EP05 完结 + Style 02 `v2.7` 全片全局视觉与 CDP 真录屏入库）
+## 1. 当前最新定型（2026-12-24 comfyui99.com 付费卡极简五彩流光飘动规范入库 + H3多参工作流上线）
+
+- **新增网站付费卡独立技能 [`skills/comfyui99-paid-card-ui/`](./skills/comfyui99-paid-card-ui/SKILL.md) 并同步升级 [`WEBSITE_FRONTEND_GUIDE.md`](./WEBSITE_FRONTEND_GUIDE.md)**：
+  - **列表页 `.card--aurora` 自动生效规范**：凡在 `dist/plugin-bundles.json` 配有 `bundle` 或自身 `priceCents > 0` 的资源，列表卡片自动呈现「纯白主体 + `1.5px` 五彩缓慢流转细边 + 封面三层五彩丝绸光晕轻飘 + `3px` 轻微呼吸浮动（悬停稳住） + 右上角极简细边价格胶囊 + 底栏五彩圆点 `¥0 / ¥9.9`」，以后新加付费资源无需再手动设计；
+  - **已上线应用清单**：`H3多参工作流`（免费 JSON + ¥9.9 人物/场景/提示词三节基础课）、`Tela 超级加速导演台`（免费插件 + ¥9.9 整合包与教程）、`H3高质量导演台（低显存加速版）`（免费插件 + ¥9.9 整合包），全部通过桌面/手机公网实测。
+
+## 2. 历史定型归档（2026-12-10 EP05 完结 + Style 02 `v2.7` 全片全局视觉与 CDP 真录屏入库）
 
 - **Style 02 实战升级至 `v2.7`（全片全局适用，涵盖开场 / 讲解 / 工作流 / 网页 / 对比 / 收尾所有段落）**：
   - 独立目录 [`skills/style-02-obsidian-vibe/`](./skills/style-02-obsidian-vibe/SKILL.md)（零触碰冻结的 Style 01）：

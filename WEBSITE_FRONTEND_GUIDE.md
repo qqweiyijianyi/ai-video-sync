@@ -27,19 +27,24 @@
 6. **手机端夸克领取兜底铁律**：
    - 凡接入 `quark-claim.js` 免费领取按钮的自定义详情页（如 `dist/plugin-bundles.json` 驱动的双卡页），必须在卡片外侧保留 `<p class="quark-feedback" role="status" aria-live="polite"></p>`（空时 `:empty { display: none }` 不占空间），防止手机 Safari 或微信/抖音内置浏览器拦截 `window.open` 时失去可点击的兜底领取链接。
 
+7. **付费 / 配套资源列表页「极简五彩流光飘动卡片」铁律（2026-12-24 定型 · `.card--aurora`）**：
+   - **触发范围**：所有在 `dist/plugin-bundles.json` 配有 `bundle`（免费本体 + 付费配套）或自身 `priceCents > 0` 的资源，在工作流 / 导演台 / 最新 / 筛选列表页**自动**套用 `.card--aurora` 极简高级样式，普通免费工作流卡片维持原样；
+   - **视觉标准**：禁用浓重红底横幅与满屏促销大按钮。统一采用 **纯白主体 + `1.5px` 柔和五彩慢速流转细边（`auroraBorderSpin 12s`） + 封面 3 层极淡五彩丝绸径向光晕漂移（`auroraDriftA/B/C`） + 卡片 `3px` 轻柔呼吸浮起（`auroraCardFloat 6.4s`，悬停立即暂停并稳定抬升）**；封面右上角只放 1 枚极简细边白底胶囊（如 `含配套课 · ¥9.9` / `含整合包 · ¥9.9`），底栏左侧放五彩小圆点 + `¥0 / ¥9.9` 对照价，右侧保持清爽 `查看与下载 →`；
+   - **技术约束**：零 `backdrop-filter`，完整保留 `@media (prefers-reduced-motion: reduce)` 降级，与同行普通卡片保持严格等高且手机端封面标签与主标题 0 重叠；完整技能见 `skills/comfyui99-paid-card-ui/SKILL.md`。
+
 ---
 
-## 2. 本次定型涉及的 8 个纯前端文件（`D:\网站\comfyui99-repository\dist\`）
+## 2. 本次定型涉及的纯前端文件（`D:\网站\comfyui99-repository\dist\`）
 
 | 文件 | 状态 | 作用说明 |
 | :--- | :--- | :--- |
 | `dist/index.html` | 修改 | 顶部精简为 `工作流 / 导演台 / AI应用` 三按钮并接入前端样式与缓存版本号 |
-| `dist/app.js` | 修改 | 聚合「导演台」页、渲染「AI应用」展示页与视频教学区、向三入口同步动态数据、预留隐藏分类 `AI应用技能` |
+| `dist/app.js` | 修改 | 聚合「导演台」页、渲染「AI应用」展示页与视频教学区、自动识别付费/配套卡片 `.card--aurora`、渲染双卡详情 `.hq-*`、向三入口同步动态数据、预留隐藏分类 `AI应用技能` |
 | `dist/workflow-selector.js` | 修改 | 三按钮统一的 `232px` 紧凑竖排下拉直选、单开互斥、电脑直点跳页与手机轻触展开 |
-| `dist/ui-polish.css` | 新增 | 首页居中与贴底页脚、统一精简下拉样式、「AI应用」双卡转化页与视频教学区、移动端零溢出修正 |
+| `dist/ui-polish.css` | 新增 | 首页居中与贴底页脚、统一精简下拉样式、「AI应用」双卡转化页、`.card--aurora` 极简五彩流光飘动卡片、`.hq-*` 双卡详情页、移动端零溢出修正 |
 | `dist/ui-polish.js` | 新增 | 轻量交互润色脚本 |
 | `dist/ai-apps.json` | 新增 | 纯前端「AI应用」配置文件（当前已上线 `SeedTTS 3`、`HappyWan`） |
-| `dist/plugin-bundles.json` | 新增 | 导演台插件双卡详情配置（免费插件 + ¥9.9 配套技能/视频/模型整合包 + ¥99 一对一远程部署大卡，当前已上线 `H3高质量导演台（低显存加速版）`） |
+| `dist/plugin-bundles.json` | 新增 | 付费/配套双卡详情配置（当前已上线 `H3高质量导演台（低显存加速版）`、`Tela 超级加速导演台`、`H3多参工作流`） |
 | `dist/wechat-login.css` | 修改 | 登录与账号菜单视觉细节优化 |
 | `dist/account-library.css` | 修改 | 账号收藏/订单/资源列表对齐，及 `.order-qr iframe` `224×224` 无内框防滚动条二维码规范 |
 
