@@ -69,5 +69,5 @@ description: >-
 
 1. **阶段 1｜音频节奏与 9 幕小剧场脚本映射**：将口播稿/预剪音频拆成 `1.5s–4.5s` 独立视觉拍，给每拍分配「5 画型之一 + `E01–E09` 物理隐喻动作」，若音频气口偏紧则先跑 `pace_audio_gaps.py --plan --auto-pace` 拿到 `PASS`。
 2. **阶段 2｜安全实景素材筛选 & RapidOCR 测绘**：剔除一切敏感/价格图；对所有实景 UI 图按 1:1 原生像素跑 `rapidocr-vision` 记录精确像素坐标与 `clampCameraOffset` 所需 `minCoverScale`。
-3. **阶段 3｜基于 `KineticExplainerKit.tsx` 编写 Remotion 工程**：参照 [`examples/SeedTtsKinetic30sV2.tsx`](./examples/SeedTtsKinetic30sV2.tsx) 搭建 16:9（`1920×1080 / 30fps`）全片合成，跑 `npx.cmd tsc --noEmit` 零报错后渲染画面。
+3. **阶段 3｜基于 `KineticExplainerKit.tsx` 编写 Remotion 工程（默认 GPU 加速）**：参照 [`examples/SeedTtsKinetic30sV2.tsx`](./examples/SeedTtsKinetic30sV2.tsx) 搭建 16:9（`1920×1080 / 30fps`）全片合成，跑 `npx.cmd tsc --noEmit` 零报错后使用 `--gl=angle --hardware-acceleration=if-possible` GPU 加速渲染画面，FFmpeg 封装默认优先 `h264_nvenc`（`-preset p6 -tune hq -rc vbr -cq 16 -b:v 0`）。
 4. **阶段 4｜帧同步音效混音 + BT.709 封装 + 12 帧质检**：合成卡点 SFX 与原声侧链闪避混音，封装全项 `bt709` MP4，跑 `ebur128=peak=true` 与 12 帧 + 实景单帧肉眼终检零瑕疵后交付并清理临时缓存。

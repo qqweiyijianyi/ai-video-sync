@@ -4,7 +4,15 @@
 
 ---
 
-## 1. 当前最新定型（2026-12-24 comfyui99.com 付费卡极简五彩流光飘动规范入库 + H3多参工作流上线）
+## 1. 当前最新定型（2026-12-25 Style 02 `v2.9` 纯净轻鱼眼 9:16 单舞台呼吸无缝方案入库 + EP11 定稿）
+
+- **Style 02 实战升级至 `v2.9`（源自 EP11 9:16 竖屏 1080P 标杆成片，全步骤与逐帧修改方案已完整归档）**：
+  - 核心新增手册 [`skills/style-02-obsidian-vibe/references/ep11-pure-9x16-frame-playbook.md`](./skills/style-02-obsidian-vibe/references/ep11-pure-9x16-frame-playbook.md) + 生产母版 [`examples/Ep11Pure9x16Master.tsx`](./skills/style-02-obsidian-vibe/examples/Ep11Pure9x16Master.tsx) + 纯净鱼眼封装 [`scripts/pure_fisheye_mux.ps1`](./skills/style-02-obsidian-vibe/scripts/pure_fisheye_mux.ps1) + 四段变化配乐混音 [`scripts/build_varied_audio_ep11.py`](./skills/style-02-obsidian-vibe/scripts/build_varied_audio_ep11.py)；
+  - **9:16 竖屏 5 大升级**：① 唯一居中玻璃舞台在 `16:9` 全景 (`548px`) ⇄ `3:4` 实操近景 (`1360px`) ⇄ 短卡贴合态 (`expand=0.34–0.86`) 间连续缓动缩放，同心圆角 `16+12=28px` + HUD `MARGIN_X=52` 垂直锁齐；② 全片 14 幕走 `<SeamlessCard>` 10 帧叠化衔接消灭硬切与死屏；③ 纯净轻鱼眼（`k1=0.22, k2=0.04`，零色散/模糊/暗角/噪点）+ 480p 整数缩放快审 + GPU NVENC 编码；④ OpenCV 蓝选区轨迹跟拍 + 超宽对话文本左→右分段扫读 + RapidOCR 精准参数框 + 高亮渐变发光底部提示条；⑤ 四段情绪变化配乐（4 首曲目 `2s` 正弦交叉淡化 + 专业 SFX，终混 `-15.6 LUFS / Peak -1.8 dBFS`）；
+  - **16:9 复盘铁律已入库**：明确跨画幅列容器必须显式 `alignItems: "center"` + 子块 `margin: "0 auto"`，防止定宽卡片在 16:9 宽屏中偏左留空。
+- **同步沉淀**：`EP11` 已入账 [`EPISODE_LOG.md`](./EPISODE_LOG.md)，`style-04-obsidian-rail` 与 `style-05-apple-card` 独立实验技能及全技能 GPU 硬件加速规范一并入库。
+
+## 2. 上一轮定型（2026-12-24 comfyui99.com 付费卡极简五彩流光飘动规范入库 + H3多参工作流上线）
 
 - **新增网站付费卡独立技能 [`skills/comfyui99-paid-card-ui/`](./skills/comfyui99-paid-card-ui/SKILL.md) 并同步升级 [`WEBSITE_FRONTEND_GUIDE.md`](./WEBSITE_FRONTEND_GUIDE.md)**：
   - **列表页 `.card--aurora` 自动生效规范**：凡在 `dist/plugin-bundles.json` 配有 `bundle` 或自身 `priceCents > 0` 的资源，列表卡片自动呈现「纯白主体 + `1.5px` 五彩缓慢流转细边 + 封面三层五彩丝绸光晕轻飘 + `3px` 轻微呼吸浮动（悬停稳住） + 右上角极简细边价格胶囊 + 底栏五彩圆点 `¥0 / ¥9.9`」，以后新加付费资源无需再手动设计；

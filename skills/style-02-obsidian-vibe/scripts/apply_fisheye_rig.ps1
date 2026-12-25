@@ -14,11 +14,12 @@ param(
   [Parameter(Mandatory = $false)][string]$AudioWav = "",
   [Parameter(Mandatory = $true)][string]$OutMp4,
   [Parameter(Mandatory = $false)][int]$FisheyeStartFrame = 124,
-  [Parameter(Mandatory = $false)][ValidateSet("3x4", "16x9")][string]$Aspect = "3x4",
+  [Parameter(Mandatory = $false)][ValidateSet("3x4", "9x16", "16x9")][string]$Aspect = "3x4",
   [Parameter(Mandatory = $false)][switch]$LightFisheye,
   [Parameter(Mandatory = $false)][int]$Fps = 30,
   [Parameter(Mandatory = $false)][double]$DurationSeconds = 0,
-  [Parameter(Mandatory = $false)][int]$Crf = 16
+  [Parameter(Mandatory = $false)][int]$Crf = 16,
+  [Parameter(Mandatory = $false)][switch]$Software
 )
 
 $ErrorActionPreference = "Stop"
@@ -39,6 +40,16 @@ if ($Aspect -eq "3x4") {
   }
   $rW = 1086; $rH = 1448; $rX = 3; $rY = 4
   $bW = 1074; $bH = 1432; $bX = 3; $bY = 4
+} elseif ($Aspect -eq "9x16") {
+  $outW = 1080; $outH = 1920
+  $cropW = 1140; $cropH = 2026
+  if ($LightFisheye) {
+    $k1 = "0.22"; $k2 = "0.04"; $blurSigma = "1.7"; $sharpRad = "0.70"; $fadeSpan = "0.48"; $vigAngle = "PI/5.2"; $grain = "2"
+  } else {
+    $k1 = "0.30"; $k2 = "0.06"; $blurSigma = "2.2"; $sharpRad = "0.64"; $fadeSpan = "0.52"; $vigAngle = "PI/4.8"; $grain = "3"
+  }
+  $rW = 1086; $rH = 1930; $rX = 3; $rY = 5
+  $bW = 1074; $bH = 1910; $bX = 3; $bY = 5
 } else {
   $outW = 1920; $outH = 1080
   $cropW = 2048; $cropH = 1152
@@ -76,6 +87,16 @@ $fcParts = @()
 if ($FisheyeStartFrame -gt 0) {
   $fcParts += "[0:v]trim=start_frame=0:end_frame=${FisheyeStartFrame},setpts=PTS-STARTPTS,scale=${outW}:${outH}:flags=lanczos,setsar=1,format=rgb24[act1]"
   $fcParts += "[0:v]trim=start_frame=${FisheyeStartFrame},setpts=PTS-STARTPTS,lenscorrection=cx=0.5:cy=0.5:k1=${k1}:k2=${k2}:i=bilinear,crop=${cropW}:${cropH}:(iw-${cropW})/2:(ih-${cropH})/2,scale=${outW}:${outH}:flags=lanczos,setsar=1,format=rgb24[fish]"
+} elseif ($Aspect -eq "9x16") {
+  $outW = 1080; $outH = 1920
+  $cropW = 1140; $cropH = 2026
+  if ($LightFisheye) {
+    $k1 = "0.22"; $k2 = "0.04"; $blurSigma = "1.7"; $sharpRad = "0.70"; $fadeSpan = "0.48"; $vigAngle = "PI/5.2"; $grain = "2"
+  } else {
+    $k1 = "0.30"; $k2 = "0.06"; $blurSigma = "2.2"; $sharpRad = "0.64"; $fadeSpan = "0.52"; $vigAngle = "PI/4.8"; $grain = "3"
+  }
+  $rW = 1086; $rH = 1930; $rX = 3; $rY = 5
+  $bW = 1074; $bH = 1910; $bX = 3; $bY = 5
 } else {
   $fcParts += "[0:v]lenscorrection=cx=0.5:cy=0.5:k1=${k1}:k2=${k2}:i=bilinear,crop=${cropW}:${cropH}:(iw-${cropW})/2:(ih-${cropH})/2,scale=${outW}:${outH}:flags=lanczos,setsar=1,format=rgb24[fish]"
 }
@@ -95,12 +116,32 @@ $fcParts += "[sharp][soft_a]overlay=0:0:shortest=1,vignette=${vigAngle},noise=al
 
 if ($FisheyeStartFrame -gt 0) {
   $fcParts += "[act1][act2]concat=n=2:v=1:a=0[world]"
+} elseif ($Aspect -eq "9x16") {
+  $outW = 1080; $outH = 1920
+  $cropW = 1140; $cropH = 2026
+  if ($LightFisheye) {
+    $k1 = "0.22"; $k2 = "0.04"; $blurSigma = "1.7"; $sharpRad = "0.70"; $fadeSpan = "0.48"; $vigAngle = "PI/5.2"; $grain = "2"
+  } else {
+    $k1 = "0.30"; $k2 = "0.06"; $blurSigma = "2.2"; $sharpRad = "0.64"; $fadeSpan = "0.52"; $vigAngle = "PI/4.8"; $grain = "3"
+  }
+  $rW = 1086; $rH = 1930; $rX = 3; $rY = 5
+  $bW = 1074; $bH = 1910; $bX = 3; $bY = 5
 } else {
   $fcParts += "[act2]copy[world]"
 }
 
 if ($hasHud) {
   $fcParts += "[world][${hudIdx}:v]overlay=0:0:shortest=1:format=auto,format=yuv420p[vout]"
+} elseif ($Aspect -eq "9x16") {
+  $outW = 1080; $outH = 1920
+  $cropW = 1140; $cropH = 2026
+  if ($LightFisheye) {
+    $k1 = "0.22"; $k2 = "0.04"; $blurSigma = "1.7"; $sharpRad = "0.70"; $fadeSpan = "0.48"; $vigAngle = "PI/5.2"; $grain = "2"
+  } else {
+    $k1 = "0.30"; $k2 = "0.06"; $blurSigma = "2.2"; $sharpRad = "0.64"; $fadeSpan = "0.52"; $vigAngle = "PI/4.8"; $grain = "3"
+  }
+  $rW = 1086; $rH = 1930; $rX = 3; $rY = 5
+  $bW = 1074; $bH = 1910; $bX = 3; $bY = 5
 } else {
   $fcParts += "[world]format=yuv420p[vout]"
 }
@@ -117,10 +158,25 @@ if ($hasAudio) {
 }
 
 $filterComplex = ($fcParts -join ";")
-$ffArgs = $inArgs + @("-filter_complex", $filterComplex) + $mapArgs + @(
-  "-c:v", "libx264", "-preset", "slow", "-crf", "$Crf",
+if ($Software) {
+  $vEncArgs = @("-c:v", "libx264", "-preset", "slow", "-crf", "$Crf")
+} elseif ($Aspect -eq "9x16") {
+  $outW = 1080; $outH = 1920
+  $cropW = 1140; $cropH = 2026
+  if ($LightFisheye) {
+    $k1 = "0.22"; $k2 = "0.04"; $blurSigma = "1.7"; $sharpRad = "0.70"; $fadeSpan = "0.48"; $vigAngle = "PI/5.2"; $grain = "2"
+  } else {
+    $k1 = "0.30"; $k2 = "0.06"; $blurSigma = "2.2"; $sharpRad = "0.64"; $fadeSpan = "0.52"; $vigAngle = "PI/4.8"; $grain = "3"
+  }
+  $rW = 1086; $rH = 1930; $rX = 3; $rY = 5
+  $bW = 1074; $bH = 1910; $bX = 3; $bY = 5
+} else {
+  $vEncArgs = @("-c:v", "h264_nvenc", "-preset", "p6", "-tune", "hq", "-rc", "vbr", "-cq", "$Crf", "-b:v", "0", "-profile:v", "high")
+}
+$ffArgs = $inArgs + @("-filter_complex", $filterComplex) + $mapArgs + $vEncArgs + @(
   "-pix_fmt", "yuv420p",
   "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
+  "-bsf:v", "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=0",
   "-movflags", "+faststart", "-shortest", $OutMp4
 )
 

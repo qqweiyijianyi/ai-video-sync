@@ -15,12 +15,24 @@ description: >-
   "无限画布风格". Strictly isolated from frozen Style 01 (editorial-video-studio).
 ---
 
-# 风格 02 v2.7｜CDP 真录屏 × 丝滑物理鼠标 × 水晶浮卡一镜到底（`style-02-obsidian-vibe`）
+# 风格 02 v2.9｜纯净轻鱼眼单舞台呼吸缩放 × 无缝小剧场 × OpenCV 划选扫读跟踪（`style-02-obsidian-vibe`）
 
-> **【严格隔离声明】**：本技能为独立画风 **Style 02（`v2.7`）**，与已定型冻结的 **Style 01（`skills/editorial-video-studio/` / `icewhite-tech-studio-v1.0` 16:9 冰白科技编辑风）** 及 **Style 03（`skills/style-03-kinetic-explainer/`）** 彻底隔离、互不修改、严禁混用。  
+> **【严格隔离声明】**：本技能为独立画风 **Style 02（`v2.9`）**，与已定型冻结的 **Style 01（`skills/editorial-video-studio/` / `icewhite-tech-studio-v1.0` 16:9 冰白科技编辑风）** 及 **Style 03（`skills/style-03-kinetic-explainer/`）** 彻底隔离、互不修改、严禁混用。  
+> **【v2.9 实战升级（源于 EP11 9:16 竖屏 1080P 定型方案，详见 [`references/ep11-pure-9x16-frame-playbook.md`](./references/ep11-pure-9x16-frame-playbook.md)）】**：
+> - **F. 9:16 单居中液态玻璃呼吸舞台（全景 `16:9` ⇄ 实操 `3:4` ⇄ 短卡片贴合态 `0.34–0.86`）**：彻底告别双屏分裂与短卡片上下黑空洞；共享对齐网格（`STAGE_W=1020`, `CARD_INNER_W=924`, 同心圆角 `16+12=28px`, HUD `MARGIN_X=52` 锁死头像外沿、舞台边角与底部进度条）；全部卡片走 `<SeamlessCard>` 10 帧叠化滑移/缩放/轻翻转衔接（杜绝 1 帧硬切与 5 秒死屏）；
+> - **G. 纯净轻鱼眼封装（零色散/模糊/暗角/噪点叠加）**：新增 [`scripts/pure_fisheye_mux.ps1`](./scripts/pure_fisheye_mux.ps1)，仅保留轻量桶形鱼眼（`9:16` `k1=0.22, k2=0.04` / `16:9` `k1=0.20, k2=0.04`）+ 无畸变 ProRes 4444 HUD + `h264_nvenc` GPU 编码，同时内置 `-Preview480p` 整数缩放快速审片（World `--scale=0.4`, HUD `--scale=0.5`）；
+> - **H. OpenCV 文字扫读 + 鼠标蓝选区跟随 + 0 帧切屏兜底**：对超宽对话文本（`>750px`）规划左→右、上→下分段扫读；对鼠标蓝色划选区逐帧扫描轨迹做镜头贴身跟随；跨软件切屏按精确帧号拆互斥 `<Sequence>` 并配前置 3 帧兜底静图彻底消除跳帧闪屏；
+> - **I. 高显眼渐变发光底部提示条 + 四段式变化配乐**：下方交互胶囊（参考图标签、打字步骤、卡点标尺、下载/参数进度条）强制高对比度渐变底 + `>=2.2px` 外发光描边 + `>=22px` 粗白字；新增 [`scripts/build_varied_audio_ep11.py`](./scripts/build_varied_audio_ep11.py) 按章节 `2.0s` 等功率正弦淡化切换 4 首配乐并配 `sfx_pro` 音效（禁全片单曲循环）；
+> - **J. 16:9 宽屏防偏移硬红线（EP11 16:9 实测复盘）**：所有跨画幅 `SeamlessCard` 列容器必须显式写 `alignItems: "center"`（且定宽子块补 `margin: "0 auto"` 或按画幅动态取宽），严禁仅写 `justifyContent: "center"` 导致定宽卡片在 `16:9` 宽屏中偏左留空。  
+> **【v2.8 实战固化铁律（源于 EP08 H3 导演台重做与 3:4 / 16:9 双画幅实战，凡软件/工作流实操必守！）】**：
+> - **A. 洁净无鼠标 1:1 底板替代晃动/弹窗/缩放原录屏**：当用户原始录屏包含滚轮缩放跳档、临时遮挡输入框（如 `Value 1.5`）、录屏软件绿提示框或系统真鼠标时，**严禁直接拿原录屏 MP4 铺底再硬贴静态坐标框**（必然导致弹窗横劈、缩放漂移与双鼠标打架！）。必须从原片抽取 **1:1 像素锁死的洁净同视口无鼠标静帧**（用多帧融合或邻近像素抹净系统鼠标与商业卡片），全程由唯一常驻物理假鼠标 `WorldPhysicalCursor` 驱动原地点击、菜单展开、单选切换与数值切换（如 `1.00 ⇄ 1.50`），实现 0.0px 永不漂移；
+> - **B. 画框局部放大审计图前置门禁（写代码前先验 0.0px！）**：任何待画 2px 发光贴边框的界面，必须先用 PIL 将全部计划方框实画到最终 `1024×576` 洁净底板的**局部放大审计图（`box_audit.jpg`）**并用 `read_file` 肉眼确认 0.0px 贴边误差后再写 TSX；若因特殊场景必须标注动态录屏，须先跑全片逐帧帧差扫描定位真实停稳区间，仅对停稳中点帧做 RapidOCR 且框选仅在停稳帧内显示；
+> - **C. 物理鼠标「避让文字/数字」停靠铁律**：物理假鼠标点击按钮、小格（如 `5s/10s/15s`）或数值行后进入 Hold 停稳态时，点击落点必须偏移至目标控件的**右侧边缘或右下角边缘**（绝不停在文字或数字正中央），防止放大特写时箭头遮挡关键数字/汉字；
+> - **D. 双轨互换与隐私核查前置**：导入同时间线「口播 + 录屏」双轨原片后，第一步必抽双轨总览接触表核查是否存在片段轨道互换（发现即按帧号精确互换复原）；人像走 RVM 抠像前必查背景有无杂物或后排人员，必要时加紧居中裁剪 + 边角掩膜确保 100% 棚拍纯净，并出 `avatar_preview_grid.jpg` 肉眼验收；
+> - **E. 3:4 竖屏 × 16:9 横屏双画幅参数化直出**：同一套洁净底板与物理鼠标事件只需通过 `landscape` 开关切换 `EP08_CAM_KEYS`（3:4 `1350×1800`）与 `EP08_CAM_KEYS_16X9`（16:9 `2400×1350`，经 `-Aspect 16x9 -LightFisheye` 输出 `1920×1080`，`z` 按 `2048×1152` 高度安全区重算防上下切卡），实现竖屏抖音/小红书与横屏 B站一键双发。
 > **【v2.7 全片全局铁律（适用于整条视频从头到尾的所有镜头——包含开场、概念对比、软件/工作流界面、网页实操、样片与收尾，绝不仅限于网页操作页！）】**：
 > 0. **全片统一视觉家族（整条视频浑然一体）**：全片所有画面载体（官网、ComfyUI/软件窗口、参数对比、演示窗口）统一采用 **极简暗场居中 + 双层液态悬浮玻璃屏**；上下留白全程保持纯净（顶部正中仅放 `熊猫怪兽AI日记` 磨砂徽章，底部仅留正片单行字幕与极细进度丝线），**严禁在整条视频任何段落的上下边缘堆放杂乱标题栏或 4 格常驻信息卡**，把 100% 注意力死锁在画面正中央；
-> 1. **CDP 无光标真录屏 + 0.1px DOM 精确导轨（凡涉及真实网站操作必用）**：当视频包含真实网站操作时，优先用 [`scripts/record_web_oneshot.mjs`](./scripts/record_web_oneshot.mjs) 启动本机 Chrome（`--headless=new --mute-audio`），注入 `cursor: none !important` 隐藏系统真鼠标，用真实 DOM `getBoundingClientRect()` 获取精确到 `0.1px` 的整按钮/卡片外框，派发真实点击、悬停与原生滑块拖动（支持 `input[type="range"]` React 原生 setter 实时联动），输出严格 30fps CFR 无光标真录屏 + 毫秒级 `dom_events.json`（含首末帧静图兜底）；Remotion 渲染含 `<OffthreadVideo>` 时使用 `--concurrency=2` 防并发抽帧竞争报错；
+> 1. **CDP 无光标真录屏 + 0.1px DOM 精确导轨（凡涉及真实网站操作必用）**：当视频包含真实网站操作时，优先用 [`scripts/record_web_oneshot.mjs`](./scripts/record_web_oneshot.mjs) 启动本机 Chrome（`--headless=new --mute-audio`），注入 `cursor: none !important` 隐藏系统真鼠标，用真实 DOM `getBoundingClientRect()` 获取精确到 `0.1px` 的整按钮/卡片外框，派发真实点击、悬停与原生滑块拖动（支持 `input[type="range"]` React 原生 setter 实时联动），输出严格 30fps CFR 无光标真录屏 + 毫秒级 `dom_events.json`（含首末帧静图兜底）；**Remotion 渲染全链路强制开启本机 GPU 硬件加速**（一律附带 `--gl=angle --hardware-acceleration=if-possible`，含 `<OffthreadVideo>` 合成用 `--concurrency=2` 防并发抽帧竞争，纯图形 HUD/静态层用 `--concurrency=6`；`apply_fisheye_rig.ps1` 与后续 FFmpeg 封装默认使用 `h264_nvenc` GPU 编码）；
 > 2. **全片统一常驻丝滑慢移物理假鼠标 × 纯 2px 零遮字贴边框（0 帧误差因果对齐）**：
 >    - 凡出现光标指引的段落（网页、工作流节点、软件参数），鼠标一律**全程常驻绝不隐身**，消除一切“全屏乱飘”与“隐身断层”；动作结束后纹丝不动停稳（Hold），下一动作前按距离自适应 **0.50s–0.80s（15–25 帧）** 以阻尼 S 型曲线 + 温柔手腕弧线 + 极细渐变光轨滑向目标，到位刹停瞬间与画面响应 **0 帧误差对齐**；
 >    - 每次点击触发按压缩放 + 原地单圈扩散波纹 + 5 颗极细腻微星芒；拖动滑块/推子时须校准真实推进曲线做到全程死锁；
@@ -38,7 +50,7 @@ description: >-
 > **【v2.5 实战升级（源于 EP05 2分07秒 HappyWan 真·一镜到底成片）】**：
 > - **插播样片 1.000× 原速铁律**：在 `WorldStation` 内插播外部演示 MP4 时，**严禁将动态 `rel` 帧号传给 `<OffthreadVideo startFrom={rel}>`**（会叠加成 2 倍速！）；一律用 `<Sequence from={startFrame} durationInFrames={safeDur} layout="none"><OffthreadVideo startFrom={0} muted /></Sequence>` + 底层首/末帧静图兜底，确保严格 1.000× 原速音画同步；
 > - **口播配乐 × 样片纯原音分离铁律**：口播讲解段照常保留人声挖空 EQ 动感配乐与精致微音效；但**插播官方/实测样片段（如 45 秒原片）必须彻底淡出静音所有 BGM 与音效（`bgm_gain = 0`）**，100% 保持 1.000× 原速纯原音频，严禁在样片上叠加背景音乐；
-> - **自家/官网入口必弹大号网址输入栏**：进入 `comfyui99.com` 等网站站板时，必须在功能区上方弹出大号拟物动态打字网址栏（`https://comfyui99.com`），让观众一眼看清怎么输入，同时仍将付费价格卡完整移出画面边缘；
+> - **自家/官网入口必弹大号网址栏（直接整行显示 3 秒，禁打字动画）**：进入 `comfyui99.com` 等网站站板时，在功能区上方直接整行弹出大号网址胶囊（`https://comfyui99.com`），**禁止逐字打字机效果和闪烁光标，出现 3 秒（90 帧）后自动平滑收起**，同时将付费价格卡完整移出或净空遮蔽；
 > - **真实官网拒干放静图（物理 3D 交互卡片标配）**：每张真实官网截屏必须配套动态交互卡片——如「同款互通双卡」「3 张缩略图卡扑克扇形弹出 + 二次贝塞尔抛物线飞入上传框」「3 联模式卡」「模型旗舰参数浮卡」「任务提交/送达资产通知卡」，并在预检中核查浮卡边距零裁切；
 > - **二改分层复用提速**：微调 World 画面但未改时间轴/字幕/人像时，直接复用已生成的 ProRes 4444 HUD 透明层，重渲速度翻倍。  
 > **【v2.4 实战定型底座（源于 EP04 4分56秒全片真·一镜到底成片）】**：
@@ -51,8 +63,12 @@ description: >-
 
 ---
 
-## 技能文件结构（v2.7 完整清单）
+## 技能文件结构（v2.9 完整清单）
 
+- **【v2.9 新增】EP11 9:16 纯净轻鱼眼单舞台全流程与逐帧修改手册（含 16:9 居中防坑复盘）**：[`references/ep11-pure-9x16-frame-playbook.md`](./references/ep11-pure-9x16-frame-playbook.md)
+- **【v2.9 新增】EP11 9:16 标杆生产母版（呼吸单舞台 + 14 幕无缝动效 + OpenCV 划选跟踪 + 高亮提示条）**：[`examples/Ep11Pure9x16Master.tsx`](./examples/Ep11Pure9x16Master.tsx)
+- **【v2.9 新增】纯净轻鱼眼零色偏 GPU 封装脚本（支持 9:16 / 16:9 / 480p 快速预览）**：[`scripts/pure_fisheye_mux.ps1`](./scripts/pure_fisheye_mux.ps1)
+- **【v2.9 新增】四段式变化配乐 + 专业音效同源混音脚本**：[`scripts/build_varied_audio_ep11.py`](./scripts/build_varied_audio_ep11.py)
 - **【v2.7 新增】CDP 无光标真实网页录屏 + 0.1px DOM 精确坐标导轨生成器**：[`scripts/record_web_oneshot.mjs`](./scripts/record_web_oneshot.mjs)（源工具：`tools/record_web_oneshot.mjs`）
 - **【v2.7 新增】丝滑慢移物理假鼠标 + 平时稳拍/核心爬坡大招 + VisionOS 零复读水晶浮卡标杆组件**：[`examples/CdpWebDemo.tsx`](./examples/CdpWebDemo.tsx)
 - **【v2.4 底座】真·一镜到底 3D 连续空间摄像机与真实网页展板引擎**：[`examples/OneShotEngine.tsx`](./examples/OneShotEngine.tsx)
@@ -74,7 +90,7 @@ description: >-
 2. **【真·一镜到底零假转场（跨站甩镜 × 同站原地单画布）】**：所有场景展板（`WorldStation`）与真实网站板（`WorldSiteBoard`）挂载于统一坐标空间。**跨网站/跨页面切换**时使用 `evalWorldCamera` 做连续快甩飞行；**同一个网站内部讲多个按钮、下拉菜单、参数面板时，严禁把多张截图拆成多块板来回甩飞转场！** 必须主动在固定视口下采集同像素对齐的多状态图（或裁出局部弹窗层），在同一张固定网页画布上**原地弹出/收起菜单**，摄像机只在这一张网页内丝滑平移推拉，做到真正的一镜到底操作感。
 3. **【开场 3 秒强动感弹出冲击】**：严禁温吞淡入。开篇用纯白撞黑弹性对撞缩放（`slamScale` + `ShockwaveRing` + `impactShake`）→ 3D 弹跳关键词标签 → 关键转折瞬间触发全屏绯红闪爆与震屏，第一时间抓牢完播率。
 4. **【高反差视觉模态交替】**：严禁连续超过 12 秒死停在同一张白底页面上。交替切换纯黑声波剧场、真实网站 `2.4×–3.08×` 鱼眼微距、暗黑对比分屏、3D 斜切标签墙、霓虹控制台推子与纯黑物理波形。
-5. **【真实入口 1:1 实图 + 网址栏 + 物理 3D 交互卡片】**：凡用户提供真实网站/软件入口截图，严禁 AI 重画假界面，也严禁只画死框干放静图；一律按 1:1 原生像素挂载并经 `rapidocr-vision` 定位精准光标与高光框，自家/官网入口必弹大号拟物动态打字网址栏（让观众一眼看清怎么输入），并叠放 3D 悬浮交互卡（参考图抛物线飞入上传框、双卡互通面板、3 联模式卡、打字机、进度条与通知卡）。
+5. **【真实入口 1:1 实图 + 3 秒直显网址栏 + 物理 3D 交互卡片】**：凡用户提供真实网站/软件入口截图，严禁 AI 重画假界面，也严禁只画死框干放静图；一律按 1:1 原生像素挂载并经 `rapidocr-vision` 定位精准高光框，自家/官网入口直接整行弹出大号网址栏显示 3 秒后收起（禁打字动画与闪烁光标），并叠放 3D 悬浮交互卡。
 6. **【插播视频 1.000× 原速 + 14mm 强鱼眼无 `aecho` 封装】**：
    - 插播任何样片 MP4 必须使用 `<Sequence from={f0} durationInFrames={safeDur} layout="none"><OffthreadVideo startFrom={0} muted /></Sequence>`，严禁动态 `startFrom` 导致 2 倍速；
    - 用户要 14mm 强鱼眼时：渲染 `1350×1800` World + `1080×1440` ProRes 4444 无畸变透明 HUD（二改仅动 World 时直接复用已有 HUD 提速 2×），调用 `apply_fisheye_rig.ps1`（不加 `-LightFisheye`、**不传 `-AudioWav`**），再用 FFmpeg `-c:v copy -c:a aac -b:a 256k` 混流音频；
@@ -93,4 +109,4 @@ description: >-
 1. **阶段 1｜单源音频、防抢嘴打轴与零漂移 RVM 圆窗**：降噪 → Whisper 词级打轴 → `pace_audio_gaps.py --auto-pace` → 插入演示原声并硬校验 `presenter_rms < 0.005` → 混制双段动感配乐与微音效 → 依据同一 `timeline_map.json` 重建 `384×384` RVM 棚拍圆窗。
 2. **阶段 2｜真实截图汇总与 RapidOCR 逐行定位**：统一收集官网、资源库与实操界面原图，用 `rapidocr-vision` 提取全部点击与聚焦像素坐标并核查隐私/合规裁切边界。
 3. **阶段 3｜搭建统一 3D 连续空间一镜到底工程 + 8 帧预检**：基于 [`examples/OneShotEngine.tsx`](./examples/OneShotEngine.tsx) 与 [`examples/VibeMotion.tsx`](./examples/VibeMotion.tsx) 排布空间站与连续镜头轨迹，先出 8 帧强鱼眼 + HUD 预检网格肉眼确认无瑕疵。
-4. **阶段 4｜全片双层渲染 + 无 `aecho` 鱼眼混流 + 20 帧终检交付**：渲染 `1350×1800` World + `ProRes 4444` HUD → `apply_fisheye_rig.ps1`（静音输出）→ FFmpeg 无损视频流混流终混音轨 → 20 帧网格 + 响度终检 → 清理临时缓存并给出 Windows 完整路径。
+4. **阶段 4｜全片 GPU 加速双层渲染 + 无 `aecho` 鱼眼混流 + 20 帧终检交付**：Remotion 必传 `--gl=angle --hardware-acceleration=if-possible` 渲染 `1350×1800` World + `ProRes 4444` HUD（纯静态无 `<OffthreadVideo>` 合成可用 `--concurrency=6`，含 `<OffthreadVideo>` 用 `--concurrency=2`）→ `apply_fisheye_rig.ps1`（默认 `h264_nvenc` GPU 编码 + 静音输出）→ FFmpeg 无损视频流混流终混音轨（封装 `9:16` 同步走 `h264_nvenc`）→ 20 帧网格 + 响度终检 → 清理临时缓存并给出 Windows 完整路径。
