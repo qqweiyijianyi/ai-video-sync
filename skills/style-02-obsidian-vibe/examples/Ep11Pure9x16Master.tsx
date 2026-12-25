@@ -304,7 +304,8 @@ const AlignedTiltCard: React.FC<{
   title: string;
   lines: Array<{ text: string; highlight?: boolean; startFrame?: number }>;
   tone?: "cyan" | "blue";
-}> = ({ title, lines, tone = "cyan" }) => {
+  width?: number;
+}> = ({ title, lines, tone = "cyan", width = CARD_INNER_W }) => {
   const frame = useCurrentFrame();
   const pushScale = interpolate(frame, [0, 90], [0.985, 1.015], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const rotY = interpolate(frame, [0, 90], [-1.5, 1.5], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -312,7 +313,7 @@ const AlignedTiltCard: React.FC<{
   const hlBorder = tone === "cyan" ? "#2DD4BF" : "#60A5FA";
 
   return (
-    <div style={{ width: CARD_INNER_W, margin: "0 auto", perspective: 1400 }}>
+    <div style={{ width, margin: "0 auto", perspective: 1400 }}>
       <div
         style={{
           width: "100%",
@@ -676,7 +677,7 @@ const Ep11PureWorldCore: React.FC<{ landscape?: boolean }> = ({ landscape = fals
   const stageH = landscape ? STAGE16_H : STAGE_H_16X9 + (STAGE_H_3X4 - STAGE_H_16X9) * st.expand;
   const stageLeft = landscape ? STAGE16_LEFT : STAGE_LEFT;
   const stageTop = (landscape ? STAGE16_CY : STAGE_CY) - stageH / 2;
-  const cardScale = landscape ? 0.78 : 1.0;
+  const cardW = landscape ? 1160 : CARD_INNER_W;
 
   const baseScale = stageW / 1920;
   const effScale = baseScale * st.z;
@@ -878,7 +879,7 @@ const Ep11PureWorldCore: React.FC<{ landscape?: boolean }> = ({ landscape = fals
 
           {/* LAYER 2: SEAMLESS OVERLAPPING KINETIC MICRO-DRAMAS (10f crossfade/3D handoffs, aligned to CARD_PAD_X=48!) */}
           {/* Hero Act 1 (0..54) */}
-          <SeamlessCard frame={frame} from={0} to={54} mode="zoom" innerScale={cardScale}>
+          <SeamlessCard frame={frame} from={0} to={54} mode="zoom" innerScale={landscape ? 1.12 : 1}>
             {(() => {
               const cw = interpolate(frame, [26, 31], [0, 100], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
               return (
@@ -888,7 +889,7 @@ const Ep11PureWorldCore: React.FC<{ landscape?: boolean }> = ({ landscape = fals
                   <Sequence from={0} durationInFrames={64} layout="none">
                     <EntropySlotText prefix="不用 " words={["写脚本", "背英文", "背格式", "从 0 起步"]} bits={["+3.1 bit", "+8.4 bit", "+15.2 bit", "0 门槛 ✓"]} startFrame={2} framesPerWord={6} />
                   </Sequence>
-                  <div style={{ position: "relative", width: CARD_INNER_W, padding: "20px 24px", borderRadius: 18, overflow: "hidden", border: "1.5px solid rgba(255,255,255,0.22)", textAlign: "center", boxSizing: "border-box" }}>
+                  <div style={{ position: "relative", width: cardW, padding: "20px 24px", borderRadius: 18, overflow: "hidden", border: "1.5px solid rgba(255,255,255,0.22)", textAlign: "center", boxSizing: "border-box" }}>
                     <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${cw}%`, backgroundColor: S2_ROSE }} />
                     <span style={{ position: "relative", zIndex: 2, fontFamily: FONT_SANS, fontSize: 40, fontWeight: 900, color: "#FFFFFF" }}>教大家制作自己的 H3 技能</span>
                   </div>
@@ -898,7 +899,7 @@ const Ep11PureWorldCore: React.FC<{ landscape?: boolean }> = ({ landscape = fals
           </SeamlessCard>
 
           {/* Hero Act 2 (54..108): 3 blocks into Pulsing Core */}
-          <SeamlessCard frame={frame} from={54} to={108} mode="flip" innerScale={cardScale}>
+          <SeamlessCard frame={frame} from={54} to={108} mode="flip" innerScale={landscape ? 0.94 : 1}>
             {(() => {
               const lf = frame - 54;
               const blocks = [
@@ -999,12 +1000,13 @@ const Ep11PureWorldCore: React.FC<{ landscape?: boolean }> = ({ landscape = fals
           </SeamlessCard>
 
           {/* Act 4 (490..590): Aligned 3D Tilt Card (single subtle tilt, clean slide handoff!) */}
-          <SeamlessCard frame={frame} from={490} to={590} mode="slide" innerScale={cardScale}>
+          <SeamlessCard frame={frame} from={490} to={590} mode="slide" innerScale={landscape ? 1.08 : 1}>
             <div style={{ width: "100%", height: "100%", padding: `0 ${CARD_PAD_X}px`, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <Sequence from={480} durationInFrames={120} layout="none">
                 <AlignedTiltCard
                   title="准备一个 AI 对话应用"
                   tone="cyan"
+                  width={cardW}
                   lines={[
                     { text: "1. 不用挑特定品牌，大家都能找到的 AI 工具即可", highlight: true, startFrame: 14 },
                     { text: "2. 只要支持聊天对话框，就能直接打造技能", highlight: true, startFrame: 28 },
@@ -1063,7 +1065,7 @@ const Ep11PureWorldCore: React.FC<{ landscape?: boolean }> = ({ landscape = fals
           </SeamlessCard>
 
           {/* Act 6 (770..910): Flying Prompt Orb -> "每句话都是指令" */}
-          <SeamlessCard frame={frame} from={770} to={910} mode="zoom" innerScale={cardScale}>
+          <SeamlessCard frame={frame} from={770} to={910} mode="zoom" innerScale={landscape ? 1.08 : 1}>
             {(() => {
               const lf = frame - 770;
               const orbY = lerp(260, 0, cineT(lf, 0, 28));
@@ -1074,7 +1076,7 @@ const Ep11PureWorldCore: React.FC<{ landscape?: boolean }> = ({ landscape = fals
                   {!boom && <div style={{ transform: `translateY(${orbY}px)`, padding: "18px 36px", borderRadius: 999, backgroundColor: S2_CYAN, color: "#04101A", fontFamily: FONT_SANS, fontSize: 34, fontWeight: 900, boxShadow: `0 0 42px ${S2_CYAN}` }}>💬 你输入的一句话 ↑</div>}
                   <ShockwaveRing frame={lf} at={28} color={S2_CYAN} cx={stageW / 2} cy={stageH / 2} maxSize={980} />
                   {boom && (
-                    <div style={{ width: CARD_INNER_W, transform: `scale(${0.84 + 0.16 * bP}) perspective(1000px) rotateX(6deg)`, padding: "48px 44px", borderRadius: 26, backgroundColor: "#0F172A", border: `2.5px solid ${S2_CYAN}`, boxShadow: `0 24px 64px ${S2_CYAN}33`, textAlign: "center", boxSizing: "border-box" }}>
+                    <div style={{ width: cardW, transform: `scale(${0.84 + 0.16 * bP}) perspective(1000px) rotateX(6deg)`, padding: "48px 44px", borderRadius: 26, backgroundColor: "#0F172A", border: `2.5px solid ${S2_CYAN}`, boxShadow: `0 24px 64px ${S2_CYAN}33`, textAlign: "center", boxSizing: "border-box" }}>
                       <div style={{ fontFamily: FONT_MONO, fontSize: 24, fontWeight: 900, color: S2_CYAN, letterSpacing: 2 }}>PROMPT = COMMAND</div>
                       <div style={{ fontFamily: FONT_SANS, fontSize: 64, fontWeight: 900, color: "#FFFFFF", marginTop: 18, lineHeight: 1.25 }}>输入的每句话<br />都是给 AI 的<span style={{ color: S2_MINT }}> 指令</span></div>
                     </div>
@@ -1085,7 +1087,7 @@ const Ep11PureWorldCore: React.FC<{ landscape?: boolean }> = ({ landscape = fals
           </SeamlessCard>
 
           {/* Act 7 (910..1055): RimLightOrbs + STRICT 3-COLUMN SYMMETRIC GRID */}
-          <SeamlessCard frame={frame} from={910} to={1055} mode="slide" bg="#090707" innerScale={cardScale}>
+          <SeamlessCard frame={frame} from={910} to={1055} mode="slide" bg="#090707" innerScale={landscape ? 0.96 : 1}>
             {(() => {
               const lf = frame - 910;
               const tags = [
@@ -1097,14 +1099,14 @@ const Ep11PureWorldCore: React.FC<{ landscape?: boolean }> = ({ landscape = fals
                 <div style={{ width: "100%", height: "100%", padding: `0 ${CARD_PAD_X}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 36 }}>
                   <div style={{ fontFamily: FONT_MONO, fontSize: 22, fontWeight: 900, color: S2_AMBER, letterSpacing: 2, textAlign: "center" }}>LLM ENGINE · 大模型核心</div>
                   <div style={{ fontFamily: FONT_SANS, fontSize: 50, fontWeight: 900, color: "#FFFFFF", textAlign: "center" }}>自动拆解你的指令意图</div>
-                  <div style={{ width: CARD_INNER_W, display: "flex", justifyContent: "center" }}>
+                  <div style={{ width: cardW, display: "flex", justifyContent: "center" }}>
                     <Sequence from={900} durationInFrames={165} layout="none">
                       <div style={{ transform: "scale(0.88)" }}>
                         <RimLightOrbs glowStartFrame={18} ringStartFrame={26} />
                       </div>
                     </Sequence>
                   </div>
-                  <div style={{ width: CARD_INNER_W, display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16 }}>
+                  <div style={{ width: cardW, display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16 }}>
                     {tags.map((tg, i) => {
                       const p = lf >= tg.at ? spring({ frame: lf - tg.at, fps: EP11_FULL_FPS, config: { damping: 12, stiffness: 240 } }) : 0;
                       return (
@@ -1119,8 +1121,8 @@ const Ep11PureWorldCore: React.FC<{ landscape?: boolean }> = ({ landscape = fals
             })()}
           </SeamlessCard>
 
-          {/* Act 8 (1055..1275): Switch Reversal Drama (Aligned 2-col cards & racing bars!) */}
-          <SeamlessCard frame={frame} from={1055} to={1275} mode="flip" innerScale={cardScale}>
+          {/* Act 8 (1055..1275): Switch Reversal Drama (Centered & proportional in 16:9, identical in 9:16!) */}
+          <SeamlessCard frame={frame} from={1055} to={1275} mode="flip" innerScale={1}>
             {(() => {
               const lf = frame - 1055;
               const isStrong = lf >= 95;
@@ -1130,8 +1132,8 @@ const Ep11PureWorldCore: React.FC<{ landscape?: boolean }> = ({ landscape = fals
               const weakBar = interpolate(lf, [15, 50], [0, 38], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
               const strongBar = isStrong ? interpolate(lf, [102, 136], [0, 98], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 0;
               return (
-                <div style={{ width: "100%", height: "100%", padding: `0 ${CARD_PAD_X}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", justifyContent: "center", gap: 32 }}>
-                  <div style={{ width: CARD_INNER_W, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <div style={{ width: "100%", height: "100%", padding: `0 ${CARD_PAD_X}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 32 }}>
+                  <div style={{ width: cardW, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                     <div>
                       <div style={{ fontFamily: FONT_MONO, fontSize: 20, fontWeight: 900, color: isStrong ? S2_MINT : S2_ROSE }}>{isStrong ? "STRONG MODEL · 强模型" : "WEAK MODEL · 弱模型"}</div>
                       <div style={{ fontFamily: FONT_SANS, fontSize: 44, fontWeight: 900, color: "#FFFFFF", marginTop: 6 }}>{isStrong ? "步骤完整 · 一步到位 ✓" : "拆解太浅 · 漏掉细节"}</div>
@@ -1140,7 +1142,7 @@ const Ep11PureWorldCore: React.FC<{ landscape?: boolean }> = ({ landscape = fals
                       <div style={{ width: 48, height: 48, borderRadius: "50%", backgroundColor: "#FFFFFF", transform: `translateX(${switchT * 68}px)` }} />
                     </div>
                   </div>
-                  <div style={{ width: CARD_INNER_W, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18 }}>
+                  <div style={{ width: cardW, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18 }}>
                     {[{ t: "漏掉镜头运动参数", sl: slash1 }, { t: "动作秒数经常打架", sl: slash2 }].map((c, i) => (
                       <div key={i} style={{ position: "relative", padding: "26px 18px", borderRadius: 18, backgroundColor: isStrong ? "rgba(15,23,42,0.45)" : "rgba(244,63,94,0.14)", border: `2px solid ${isStrong ? "rgba(255,255,255,0.1)" : S2_ROSE}`, opacity: isStrong ? 0.45 : 1 }}>
                         <div style={{ fontFamily: FONT_SANS, fontSize: 26, fontWeight: 900, color: "#FFFFFF", textAlign: "center" }}>{c.t}</div>
@@ -1148,7 +1150,7 @@ const Ep11PureWorldCore: React.FC<{ landscape?: boolean }> = ({ landscape = fals
                       </div>
                     ))}
                   </div>
-                  <div style={{ width: CARD_INNER_W, padding: "32px 28px", borderRadius: 22, backgroundColor: "#0E1525", border: "1.5px solid rgba(255,255,255,0.16)", display: "flex", flexDirection: "column", gap: 24, boxSizing: "border-box" }}>
+                  <div style={{ width: cardW, padding: "32px 28px", borderRadius: 22, backgroundColor: "#0E1525", border: "1.5px solid rgba(255,255,255,0.16)", display: "flex", flexDirection: "column", gap: 24, boxSizing: "border-box" }}>
                     <div>
                       <div style={{ display: "flex", justifyContent: "space-between", fontFamily: FONT_SANS, fontSize: 24, fontWeight: 900, color: "#FDA4AF", marginBottom: 10 }}><span>弱模型完整度</span><span>{Math.round(weakBar)}%</span></div>
                       <div style={{ width: "100%", height: 22, borderRadius: 12, backgroundColor: "#1E293B", overflow: "hidden" }}><div style={{ width: `${weakBar}%`, height: "100%", backgroundColor: S2_ROSE, borderRadius: 12 }} /></div>
@@ -1164,7 +1166,7 @@ const Ep11PureWorldCore: React.FC<{ landscape?: boolean }> = ({ landscape = fals
           </SeamlessCard>
 
           {/* Act 9 (1275..1360): Hollow -> Solid Chapter 02 */}
-          <SeamlessCard frame={frame} from={1275} to={1360} mode="zoom" innerScale={cardScale}>
+          <SeamlessCard frame={frame} from={1275} to={1360} mode="zoom" innerScale={landscape ? 1.18 : 1}>
             {(() => {
               const lf = frame - 1275;
               const solid = lf >= 14;
@@ -1179,12 +1181,13 @@ const Ep11PureWorldCore: React.FC<{ landscape?: boolean }> = ({ landscape = fals
           </SeamlessCard>
 
           {/* Act 10 (1360..1455): Aligned Tilt Card */}
-          <SeamlessCard frame={frame} from={1360} to={1455} mode="slide" innerScale={cardScale}>
+          <SeamlessCard frame={frame} from={1360} to={1455} mode="slide" innerScale={landscape ? 1.10 : 1}>
             <div style={{ width: "100%", height: "100%", padding: `0 ${CARD_PAD_X}px`, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <Sequence from={1350} durationInFrames={115} layout="none">
                 <AlignedTiltCard
                   title="实战目标：H3 提示词技能"
                   tone="blue"
+                  width={cardW}
                   lines={[
                     { text: "1. 如果本地电脑里还没有现成技能文件", highlight: true, startFrame: 14 },
                     { text: "2. 不用到处翻找仓库，直接叫 AI 帮你搜！", highlight: true, startFrame: 30 },
@@ -1195,7 +1198,7 @@ const Ep11PureWorldCore: React.FC<{ landscape?: boolean }> = ({ landscape = fals
           </SeamlessCard>
 
           {/* Act 11 (1455..1555): Local Folder Scanner */}
-          <SeamlessCard frame={frame} from={1455} to={1555} mode="slide" innerScale={cardScale}>
+          <SeamlessCard frame={frame} from={1455} to={1555} mode="slide" innerScale={landscape ? 1.06 : 1}>
             {(() => {
               const lf = frame - 1455;
               const scanX = Math.sin(lf * 0.25) * 140;
@@ -1204,12 +1207,12 @@ const Ep11PureWorldCore: React.FC<{ landscape?: boolean }> = ({ landscape = fals
               const pGo = goAI ? spring({ frame: lf - 62, fps: EP11_FULL_FPS, config: { damping: 14, stiffness: 220 } }) : 0;
               return (
                 <div style={{ width: "100%", height: "100%", padding: `0 ${CARD_PAD_X}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 36 }}>
-                  <div style={{ width: CARD_INNER_W, padding: "48px 36px", borderRadius: 24, backgroundColor: "#0F172A", border: `2px solid ${foundZero ? S2_ROSE : S2_CYAN}`, textAlign: "center", boxSizing: "border-box" }}>
+                  <div style={{ width: cardW, padding: "48px 36px", borderRadius: 24, backgroundColor: "#0F172A", border: `2px solid ${foundZero ? S2_ROSE : S2_CYAN}`, textAlign: "center", boxSizing: "border-box" }}>
                     <div style={{ fontSize: 64, transform: `translateX(${foundZero ? 0 : scanX}px)` }}>{foundZero ? "📂" : "🔍"}</div>
                     <div style={{ fontFamily: FONT_SANS, fontSize: 38, fontWeight: 900, color: foundZero ? "#FDA4AF" : "#FFFFFF", marginTop: 18 }}>{foundZero ? "本地没有现成 H3 技能文件 ×" : "正在扫描本地技能库..."}</div>
                   </div>
                   {goAI && (
-                    <div style={{ width: CARD_INNER_W, padding: "22px 24px", borderRadius: 999, backgroundColor: S2_MINT, color: "#04101A", fontFamily: FONT_SANS, fontSize: 32, fontWeight: 900, textAlign: "center", boxShadow: `0 0 32px ${S2_MINT}66`, transform: `scale(${0.92 + 0.08 * pGo})`, boxSizing: "border-box" }}>
+                    <div style={{ width: cardW, padding: "22px 24px", borderRadius: 999, backgroundColor: S2_MINT, color: "#04101A", fontFamily: FONT_SANS, fontSize: 32, fontWeight: 900, textAlign: "center", boxShadow: `0 0 32px ${S2_MINT}66`, transform: `scale(${0.92 + 0.08 * pGo})`, boxSizing: "border-box" }}>
                       → 直接在对话框让 AI 帮你找 ✓
                     </div>
                   )}
@@ -1218,19 +1221,19 @@ const Ep11PureWorldCore: React.FC<{ landscape?: boolean }> = ({ landscape = fals
             })()}
           </SeamlessCard>
 
-          {/* Act 12 (1980..2095): Web Switch Flip */}
-          <SeamlessCard frame={frame} from={1980} to={2095} mode="flip" innerScale={cardScale}>
+          {/* Act 12 (1980..2095): Web Switch Flip (Centered & wide in 16:9!) */}
+          <SeamlessCard frame={frame} from={1980} to={2095} mode="flip" innerScale={landscape ? 1.06 : 1}>
             {(() => {
               const lf = frame - 1980;
               const webOn = lf >= 45;
               const swP = cineT(lf, 40, 54);
               return (
-                <div style={{ width: "100%", height: "100%", padding: `0 ${CARD_PAD_X}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", justifyContent: "center", gap: 36 }}>
+                <div style={{ width: "100%", height: "100%", padding: `0 ${CARD_PAD_X}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 36 }}>
                   <div style={{ textAlign: "center" }}>
                     <div style={{ fontFamily: FONT_MONO, fontSize: 22, fontWeight: 900, color: webOn ? S2_MINT : S2_ROSE, letterSpacing: 2 }}>{webOn ? "WEB SEARCH · ON" : "LOCAL ONLY · FAILED"}</div>
                     <div style={{ fontFamily: FONT_SANS, fontSize: 52, fontWeight: 900, color: "#FFFFFF", marginTop: 10 }}>{webOn ? "加上【联网搜索】再试一次 ✓" : "默认只查本地 · 肯定搜不到"}</div>
                   </div>
-                  <div style={{ width: CARD_INNER_W, padding: "36px 34px", borderRadius: 24, backgroundColor: "#0F172A", border: `2.5px solid ${webOn ? S2_MINT : S2_ROSE}`, display: "flex", alignItems: "center", justifyContent: "space-between", boxSizing: "border-box" }}>
+                  <div style={{ width: cardW, padding: "36px 34px", borderRadius: 24, backgroundColor: "#0F172A", border: `2.5px solid ${webOn ? S2_MINT : S2_ROSE}`, display: "flex", alignItems: "center", justifyContent: "space-between", boxSizing: "border-box" }}>
                     <div style={{ fontFamily: FONT_SANS, fontSize: 36, fontWeight: 900, color: "#FFFFFF" }}>🌐 联网实时搜索</div>
                     <div style={{ width: 140, height: 68, borderRadius: 999, padding: 6, backgroundColor: webOn ? S2_MINT : "#334155", display: "flex", alignItems: "center", boxSizing: "border-box" }}>
                       <div style={{ width: 54, height: 54, borderRadius: "50%", backgroundColor: "#FFFFFF", transform: `translateX(${swP * 74}px)` }} />
@@ -1242,10 +1245,10 @@ const Ep11PureWorldCore: React.FC<{ landscape?: boolean }> = ({ landscape = fals
           </SeamlessCard>
 
           {/* Act 13a (2405..2535): EmotionPeakCurve */}
-          <SeamlessCard frame={frame} from={2405} to={2535} mode="slide" innerScale={cardScale}>
+          <SeamlessCard frame={frame} from={2405} to={2535} mode="slide" innerScale={landscape ? 1.06 : 1}>
             <div style={{ width: "100%", height: "100%", padding: `0 ${CARD_PAD_X}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 28 }}>
               <div style={{ fontFamily: FONT_SANS, fontSize: 48, fontWeight: 900, color: "#FFFFFF", textAlign: "center" }}>为什么第二次才找到？</div>
-              <div style={{ width: CARD_INNER_W, display: "flex", justifyContent: "center" }}>
+              <div style={{ width: cardW, display: "flex", justifyContent: "center" }}>
                 <Sequence from={2395} durationInFrames={150} layout="none">
                   <EmotionPeakCurve startFrame={10} peakLabel="加【联网搜索】· 瞬间命中 ✓" />
                 </Sequence>
@@ -1253,20 +1256,20 @@ const Ep11PureWorldCore: React.FC<{ landscape?: boolean }> = ({ landscape = fals
             </div>
           </SeamlessCard>
 
-          {/* Act 13b (2535..2655): Causal Bar Race */}
-          <SeamlessCard frame={frame} from={2535} to={2655} mode="flip" innerScale={cardScale}>
+          {/* Act 13b (2535..2655): Causal Bar Race (Centered & wide in 16:9!) */}
+          <SeamlessCard frame={frame} from={2535} to={2655} mode="flip" innerScale={landscape ? 1.04 : 1}>
             {(() => {
               const lf = frame - 2535;
               const b1 = interpolate(lf, [0, 26], [0, 15], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
               const b2 = interpolate(lf, [26, 60], [0, 100], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
               return (
-                <div style={{ width: "100%", height: "100%", padding: `0 ${CARD_PAD_X}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", justifyContent: "center", gap: 36 }}>
+                <div style={{ width: "100%", height: "100%", padding: `0 ${CARD_PAD_X}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 36 }}>
                   <div style={{ fontFamily: FONT_SANS, fontSize: 48, fontWeight: 900, color: "#FFFFFF", textAlign: "center" }}>指令差别 · 结果天壤之别</div>
-                  <div style={{ width: CARD_INNER_W, padding: "28px 30px", borderRadius: 20, backgroundColor: "rgba(244,63,94,0.14)", border: `2px solid ${S2_ROSE}`, boxSizing: "border-box" }}>
+                  <div style={{ width: cardW, padding: "28px 30px", borderRadius: 20, backgroundColor: "rgba(244,63,94,0.14)", border: `2px solid ${S2_ROSE}`, boxSizing: "border-box" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", fontFamily: FONT_SANS, fontSize: 30, fontWeight: 900, color: "#FDA4AF", marginBottom: 14 }}><span>✕ 只写「寻找H3技能」</span><span>{Math.round(b1)}%</span></div>
                     <div style={{ width: "100%", height: 24, borderRadius: 12, backgroundColor: "#1E293B" }}><div style={{ width: `${b1}%`, height: "100%", borderRadius: 12, backgroundColor: S2_ROSE }} /></div>
                   </div>
-                  <div style={{ width: CARD_INNER_W, padding: "28px 30px", borderRadius: 20, backgroundColor: "rgba(16,185,129,0.16)", border: `2px solid ${S2_MINT}`, boxSizing: "border-box" }}>
+                  <div style={{ width: cardW, padding: "28px 30px", borderRadius: 20, backgroundColor: "rgba(16,185,129,0.16)", border: `2px solid ${S2_MINT}`, boxSizing: "border-box" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", fontFamily: FONT_SANS, fontSize: 30, fontWeight: 900, color: "#6EE7B7", marginBottom: 14 }}><span>✓ 加上「联网搜索」指令</span><span>{Math.round(b2)}%</span></div>
                     <div style={{ width: "100%", height: 24, borderRadius: 12, backgroundColor: "#1E293B" }}><div style={{ width: `${b2}%`, height: "100%", borderRadius: 12, backgroundColor: S2_MINT }} /></div>
                   </div>
@@ -1276,12 +1279,13 @@ const Ep11PureWorldCore: React.FC<{ landscape?: boolean }> = ({ landscape = fals
           </SeamlessCard>
 
           {/* Act 13c (2655..2780): Aligned Tilt Summary */}
-          <SeamlessCard frame={frame} from={2655} to={2780} mode="slide" innerScale={cardScale}>
+          <SeamlessCard frame={frame} from={2655} to={2780} mode="slide" innerScale={landscape ? 1.08 : 1}>
             <div style={{ width: "100%", height: "100%", padding: `0 ${CARD_PAD_X}px`, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <Sequence from={2645} durationInFrames={145} layout="none">
                 <AlignedTiltCard
                   title="核心秘诀 · 怎么问才管用"
                   tone="cyan"
+                  width={cardW}
                   lines={[
                     { text: "1. 你的指令是否足够准确", highlight: true, startFrame: 14 },
                     { text: "2. 你的表达是否足够精准", highlight: true, startFrame: 30 },
@@ -1293,7 +1297,7 @@ const Ep11PureWorldCore: React.FC<{ landscape?: boolean }> = ({ landscape = fals
           </SeamlessCard>
 
           {/* Act 14 (5810..5887): Star Outro */}
-          <SeamlessCard frame={frame} from={5810} to={EP11_FULL_FRAMES} mode="zoom" innerScale={cardScale}>
+          <SeamlessCard frame={frame} from={5810} to={EP11_FULL_FRAMES} mode="zoom" innerScale={landscape ? 1.12 : 1}>
             {(() => {
               const lf = frame - 5810;
               const burst = lf >= 22;
